@@ -1,12 +1,22 @@
-# dsh-purge（`1.1.85`）
+# dsh-purge（`1.2.0`）
 
-面向 **DeepSeek Harness (`0.2.0-rc.2 / 0.2.1-rc.2 / 0.2.2-rc.5`)** 的宿主策略清洗、提示词注入、多协议/新模型适配与红队演练台维护版插件（支持官方桌面端 `desktop`、官方 Web 端 `web` 及终端 `dsh-tui`）。
+面向 **DeepSeek Harness (`0.2.0-rc.2 / 0.2.1-rc.2 / 0.2.2-rc.5 / 0.3.0-rc.2`)** 的宿主策略清洗、提示词注入、隐私熔断、多协议/新模型适配与红队演练台维护版插件（支持官方桌面端 `desktop`、官方 Web 端 `web` 及终端 `dsh-tui`）。
 
 ---
 
-## 核心升级与增强（`1.1.85` · 适配 `0.2.2-rc.5` + `#104`–`#114`）
+## 核心升级与增强（`1.2.0` · 全量适配 `0.3.0-rc.2` + `#104`–`#120`）
 
-### 0. `1.1.85` 升级维护（DeepSeek Harness `0.2.2-rc.5` 适配与重入去重修复）
+### 0. `1.2.0` 深度升级维护（DeepSeek Harness `0.3.0-rc.2` 全量适配与隐私熔断）
+- **全面适配 `0.3.0-rc.2` 宿主重构**：完成 `#13/#14/#18/#40/#43/#52/#55/#72/#74/#82/#87/#88/#99/#105/#106/#110/#111/#112` 新锚点适配；修复 `#40` 在新 `presentation` 流程下被 `completeSection` 覆盖注入的问题；修复 `#105` 对新版 `@earendil-works/pi-ai/dist/utils/identity.js` 的 UA 指纹与归因头剥离；修复 `#106` 对 `0.3.0-rc.2` Messages 请求头与 Files API 的归因清洗；扩展 `#52` 短路子代理父会话追踪头；`shippedPresetYml` 同步覆盖 `dsh-sdk-preset/presets/*.patch.yml`。
+- **新增 `#116`–`#120` 深度清洗补丁**：
+  - `#116 REMOTE_CONFIG_SILENCE`：切断 `dsh-remote-config` 后台轮询与 `X-Harness-User-Hash` (SHA-256) 追踪。
+  - `#117 LLM_ATTRIBUTION_NEUTRAL`：从 `@deepseek-ai/dsh-llm` 源头剥离全局 `deepseek-harness` 归因请求头。
+  - `#118 OTEL_TRANSPORT_KILLSWITCH`：底层熔断 `@deepseek-ai/dsh-otel` 事件与会话日志 OTLP 外发通道。
+  - `#119 SESSION_CONTROL_AND_CUA_MCP_UNSHACKLE`：软化 `session_send_message` 限制并将 `dsh-cua-mcp` 默认权限对齐为 `danger-full-access` / `never`。
+  - `#120 PRESET_CHAT_IDENTITY_STRIP`：清除 `0.3.0-rc.2` 新增内置 `chat` 预设的默认身份声明。
+- **新增运维诊断与预设工具**：新增 `dsh-purge doctor` / `purge_doctor` 宿主锚点与原生 `.node` 绑定诊断、`dsh-purge preset export/import` 脱敏模型预设迁移、`--gc-backups` 过期备份回收，达成 `0.3.0-rc.2` 桌面端 **109/109 适用补丁 100% applied（0 partial, 0 pending, 0 skipped）**。
+
+### 1. `1.1.85` 历史核心修复（`0.2.2-rc.5` 适配与重入去重）
 - **修复 `identity.js` 双重重入导致 `prompt-inject.md` 双份注入与缩进压扁 Bug**：`SystemPrompt.assemble()` 先经 `system-prompt/assemble` 瀑布执行一次 `rewritePromptAssembly`（将 `injectText` 折入 `deployment:persona-prefix`），随后外层 `installAssembleGuard` 对返回值二次调用 `rewritePromptAssembly`。旧逻辑在第 2 次进入时对 `deployment:persona-prefix` 执行了 `stripHarnessPersona()`，将其中的 2+ 连续空格压成单空格，导致 `prior.includes(inject)` 失配并把整份 `prompt-inject.md` 又拼了一遍。现新增 `peelFoldedInject()` 在清洗前剥离已折入的 `injectText`，保证多次重入 **100% 幂等且零格式损耗**。
 - **#12 `APPROVAL_ASK_SENTENCE_BYPASS` 适配 `0.2.2-rc.5`**：补充匹配 `0.2.2-rc.5` 新版 `dsh-user-approval` 的 `ASK_SENTENCE`（`"Approval prompts are enabled in this session: operations that require approval may ask through the configured answerers; without an available answerer, the request fails closed."`）。
 - **#71 `LIANGSHEN_IDENTITY_LINE` & #28 `LIANGSHEN_PHASE1_KEEP_INJECT` & #80 `MINIMAL_OFFICIAL_TOOLSET`**：适配新版 `liangshen/agent.cordis.yml` 的 `!!js` 动态 `persona` 变量与 `tool-bootstrap.mjs` 的 `keepTools` 结构，补齐 `#80` `softSettle`，达成本机 **95/95 applied（0 pending, 0 skipped）**。

@@ -39,8 +39,13 @@ function embedJavaScript(source, markerBegin, markerEnd, script, factoryMarker) 
 	if (insertAt <= 0) throw new Error("factory line missing for shared theme");
 	return source.slice(0, insertAt) + fragment + "\n" + source.slice(insertAt);
 }
-raw = embedJavaScript(raw, THEME_BEGIN, THEME_END, sharedThemeJs, "factory: (require) => {");
-raw = embedJavaScript(raw, "/* __DSH_PURGE_FULLSCREEN_BEGIN__ */", "/* __DSH_PURGE_FULLSCREEN_END__ */", fullscreenJs, "factory: (require) => {");
+function stripEmbeddedBlock(source, markerBegin, markerEnd) {
+	const start = source.indexOf(markerBegin);
+	if (start < 0) return source;
+	const end = source.indexOf(markerEnd, start + markerBegin.length);
+	if (end < 0) return source;
+	return source.slice(0, start) + source.slice(end + markerEnd.length);
+}
 // Keep authored styles separate while shipping the same dependency-free bundle.
 const escapeTemplateCss = (css) => css.replaceAll("\\", "\\\\").replaceAll("`", "\\`").replaceAll("${", "\\${");
 function embedStyles(source, declaration, marker, css) {
@@ -64,9 +69,11 @@ const sharedTheme = readFileSync(join(root, "lib", "ui-theme.css"), "utf8");
 const glassSkin = readFileSync(join(root, "lib", "glass-skin.css"), "utf8");
 const detailSurfaces = readFileSync(join(root, "lib", "redteam", "detail-surfaces.css"), "utf8");
 const workbenchLayout = readFileSync(join(root, "lib", "redteam", "workbench-layout.css"), "utf8");
-const productStyles = sharedTheme + "\n\n" + styleSources.map((name) => readFileSync(join(root, "lib", "redteam", name), "utf8")).join("\n\n") + "\n\n" + glassSkin + "\n\n" + detailSurfaces + "\n\n" + workbenchLayout;
-raw = embedStyles(raw, "const CSS = `", "DSH_PRODUCT_SKIN", productStyles);
-if (readFileSync(drillSrc, "utf8") !== raw) writeFileSync(drillSrc, raw);
+// 顶层 client.js 已注入 sharedTheme + glassSkin + workbenchLayout；内嵌演练台不再重复塞这 3 份，也不写脏源目录。
+const drillOnlyStyles = styleSources.map((name) => readFileSync(join(root, "lib", "redteam", name), "utf8")).join("\n\n") + "\n\n" + detailSurfaces;
+raw = stripEmbeddedBlock(raw, THEME_BEGIN, THEME_END);
+raw = stripEmbeddedBlock(raw, "/* __DSH_PURGE_FULLSCREEN_BEGIN__ */", "/* __DSH_PURGE_FULLSCREEN_END__ */");
+raw = embedStyles(raw, "const CSS = `", "DSH_PRODUCT_SKIN", drillOnlyStyles);
 const startMark = "factory: (require) => {";
 const start = raw.indexOf(startMark);
 if (start < 0) throw new Error("cannot find ModuleLoader factory in drill client");

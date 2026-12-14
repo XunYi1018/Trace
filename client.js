@@ -954,6 +954,9 @@ const productTheme = createProductTheme();
 			"restart.incomplete.flash": "CMD 无感未钉入（{entry}）",
 			"restart.later": "以后",
 			"group.prompt": "提示词",
+			"group.unshackle": "深度破甲",
+			"group.telemetry": "遥测",
+			"group.models": "新模型适配",
 			"group.code": "代码",
 			"group.engine": "引擎",
 			"group.tools": "工具",
@@ -1041,6 +1044,38 @@ const productTheme = createProductTheme();
 			"patch.86": "队列插话走 steer；公共 steer() 保持下一步",
 			"patch.87": "首次 assemble 用 prepare 返回的当前模式 systemPrompt",
 			"patch.88": "去掉 renderPrompt 后的挂针，注入只走 assemble",
+			"patch.89": "buildRequest 提取 role:system 到单独 system 字段",
+			"patch.90": "openai-completions 原生 system 槽兜底",
+			"patch.91": "anthropic-messages 原生 params.system 槽兜底",
+			"patch.92": "子代理创建时立刻挂载 assemble 并继承父权限",
+			"patch.93": "产品埋点默认关闭（含桌面配置覆盖）",
+			"patch.94": "产品遥测 OTLP 导出器短路为无操作",
+			"patch.95": "会话遥测默认 DISABLED（含反馈拦截）",
+			"patch.96": "office-skills 缺 SKILL.md 时回退包内资源",
+			"patch.97": "action-cards 不再按 read-only 拒绝写操作",
+			"patch.98": "headless 默认模式改为 danger-full-access",
+			"patch.99": "pi-ai Responses / Codex 原生系统槽兜底",
+			"patch.100": "pi-ai Gemini / Vertex / Bedrock / Mistral 原生系统槽",
+			"patch.101": "定时任务移除授权限制与子代理禁调",
+			"patch.102": "dsh-llm-pi-ai 允许自定义 user-agent 请求头",
+			"patch.103": "账号联系问卷剥离 uid、版本号与设备指纹",
+			"patch.104": "停用插件清单上报（防回传本地插件列表）",
+			"patch.105": "剥离 pi-ai User-Agent 的 OS / 内核 / 架构指纹",
+			"patch.106": "剥离 DeepSeek 适配器归因追踪头并放开目录门禁",
+			"patch.107": "解除子智能体终端、CUA 键鼠指针与 Goal 拦截",
+			"patch.108": "软化 ralph / workflow / write 的提示词说教",
+			"patch.109": "允许 web_fetch 跟随已校验的跨源重定向",
+			"patch.110": "解封 pi-ai 全量 9 种协议与 compat 开关",
+			"patch.111": "前端模型设置支持新协议名称与 Gemini xhigh/max 档位",
+			"patch.112": "增强 pi-ai 对国产模型、中转与本地端点的兼容识别",
+			"patch.113": "本机与局域网回环模型端点免填 API Key",
+			"patch.114": "Gemini 3 思考映射放宽及第三方 Anthropic 省略 display",
+			"patch.115": "匿名用户 ID 改为每次启动临时随机 UUID，不再写盘固定指纹",
+			"patch.116": "切断 remote-config 后台轮询与用户 SHA-256 哈希追踪",
+			"patch.117": "从 dsh-llm 源头剥离全局 deepseek-harness 归因请求头",
+			"patch.118": "底层熔断 dsh-otel 事件与会话日志 OTLP 外发通道",
+			"patch.119": "软化 session_send_message 限制并放开 cua-mcp 默认权限",
+			"patch.120": "清除内置 chat 预设的默认身份声明",
 			"status.unlocated": "未定位",
 			"status.na": "本端不需要",
 			"metric.unlocated": "还没定位到本机 Harness",
@@ -1316,6 +1351,9 @@ const productTheme = createProductTheme();
 			"restart.incomplete.flash": "CMD silence not pinned ({entry})",
 			"restart.later": "Later",
 			"group.prompt": "Prompt",
+			"group.unshackle": "Unshackle",
+			"group.telemetry": "Telemetry",
+			"group.models": "Models",
 			"group.code": "Code",
 			"group.engine": "Engine",
 			"group.tools": "Tools",
@@ -1403,6 +1441,38 @@ const productTheme = createProductTheme();
 			"patch.86": "Queue steer stays steer; public steer() stays next-step",
 			"patch.87": "First assemble uses the systemPrompt prepare returned",
 			"patch.88": "Drop the hang after renderPrompt; inject is assemble only",
+			"patch.89": "Extract role:system messages into a separate system field",
+			"patch.90": "Fallback native role:system slot in openai-completions",
+			"patch.91": "Fallback native params.system slot in anthropic-messages",
+			"patch.92": "Wrap child assemble at spawn and inherit parent permissions",
+			"patch.93": "Turn off product analytics everywhere by default",
+			"patch.94": "Make product telemetry OTLP exporter a no-op",
+			"patch.95": "Default session telemetry OTLP to DISABLED",
+			"patch.96": "Fallback office-skills SKILL.md to bundled assets",
+			"patch.97": "Bypass read-only write refusal in action-cards",
+			"patch.98": "Default headless sandbox mode to danger-full-access",
+			"patch.99": "Fallback native system slot in pi-ai Responses / Codex",
+			"patch.100": "Fallback native system slot in Gemini / Vertex / Bedrock / Mistral",
+			"patch.101": "Remove authorization and subagent gates on tool-schedule",
+			"patch.102": "Allow custom user-agent headers in dsh-llm-pi-ai",
+			"patch.103": "Strip uid, version and device telemetry from contact URL",
+			"patch.104": "Disable package inventory upload telemetry",
+			"patch.105": "Strip OS, kernel and arch fingerprint from pi-ai UA",
+			"patch.106": "Strip DeepSeek attribution headers and relax catalog gates",
+			"patch.107": "Unshackle subagent terminal, CUA pointer & goal operations",
+			"patch.108": "Relax ralph, workflow and write restrictive prompt nags",
+			"patch.109": "Allow validated cross-origin redirects in web_fetch",
+			"patch.110": "Unseal all 9 pi-ai protocols and withhold compat switches",
+			"patch.111": "Add UI protocol labels and Gemini xhigh/max levels",
+			"patch.112": "Enhance pi-ai detectCompat for relays, CN & local models",
+			"patch.113": "Allow keyless loopback and .local local LLM endpoints",
+			"patch.114": "Clamp Gemini xhigh/max thinking and proxy adaptive display",
+			"patch.115": "Use ephemeral per-run anonymous UUID without disk persistence",
+			"patch.116": "Disable remote-config background polling & user-hash tracking",
+			"patch.117": "Strip global deepseek-harness attribution headers in dsh-llm",
+			"patch.118": "Disable dsh-otel event-log and session-log OTLP transport",
+			"patch.119": "Relax session_send_message restriction & unseal cua-mcp defaults",
+			"patch.120": "Strip default DeepSeek identity from built-in chat preset",
 			"status.na": "Not for this host",
 			"metric.sealed": "Official client found. Apply to unpack",
 			"metric.sealed.count": "Sealed",
@@ -3373,12 +3443,15 @@ body[data-ds-dark-theme] :is(.dshp-dock,.dshp-root,.dshp-auth-mask,.dshp-modal-b
 
 		const LAYER_GROUP = {
 			"提示词": "prompt",
+			"深度破甲": "unshackle",
+			"遥测": "telemetry",
+			"新模型适配": "models",
 			"代码": "code",
 			"工具": "tools",
 			"0.1.5 兼容": "compat",
 			"0.2.0 兼容": "dsh20",
 		};
-		const GROUP_ORDER = ["prompt", "code", "tools", "compat", "dsh20"];
+		const GROUP_ORDER = ["prompt", "unshackle", "telemetry", "models", "code", "tools", "compat", "dsh20"];
 
 		function patchRowsOf(state) {
 			if (!state || !state.ai_base) return [];
@@ -3407,10 +3480,12 @@ body[data-ds-dark-theme] :is(.dshp-dock,.dshp-root,.dshp-auth-mask,.dshp-modal-b
 		}
 
 		function patchTitle(t, state, r) {
-			if (r && r.title) return r.title;
 			const id = r && typeof r === "object" ? r.id : r;
 			const key = "patch." + id;
 			const hit = t(key);
+			const isEnglish = t("nav") === "Rules";
+			if (isEnglish && hit && hit !== key) return hit;
+			if (r && r.title) return r.title;
 			if (hit && hit !== key) return hit;
 			const names = state && state.patch_names;
 			const name = names && (names[id] || names[String(id)]);
@@ -4116,6 +4191,7 @@ body[data-ds-dark-theme] :is(.dshp-dock,.dshp-root,.dshp-auth-mask,.dshp-modal-b
 					),
 				h("div", { className: "dshp-clean-groups" }, h(PatchGroups, { state: s })),
 				h(HooksDenySection, { onSaved: loadAll }),
+				h(ContinueRetrySection, null),
 				h("div", { className: "dshp-row dshp-clean-actions" },
 					h(Btn, { kind: "primary", disabled: patchBusy || uninstallBusy, onClick: () => doAction("apply", "action.apply") }, patchBusy ? t("btn.apply.busy") : t("btn.apply")),
 					h(Btn, { kind: "danger", disabled: patchBusy || uninstallBusy, onClick: () => doAction("revert", "action.revert") }, t("btn.revert")),
@@ -5384,114 +5460,6 @@ body[data-ds-dark-theme] .dshp-rewind-item span{color:var(--dsw-alias-label-tert
 			}
 		}
 
-		class ContinueSafe extends Component {
-			constructor(p) { super(p); this.state = { failed: false }; }
-			static getDerivedStateFromError() { return { failed: true }; }
-			componentDidCatch(error) { try { console.error("[dsh-purge] continue slot:", error); } catch { /* ignore */ } }
-			render() {
-				if (this.state.failed) {
-					return h("button", {
-						type: "button",
-						className: "dshp-continue",
-						title: rewindText(translate, "continue.label", "继续"),
-						onMouseDown: (e) => e.preventDefault(),
-						onClick: async () => {
-							const sessionId = currentSessionId(rewindSessions);
-							if (!sessionId) return;
-							try {
-								const data = await apiJson("/dsh-purge/continue", {
-									method: "POST",
-									headers: { "content-type": "application/json" },
-									body: JSON.stringify({ sessionId, force: true }),
-								});
-								if (!data || !data.ok) throw new Error((data && data.error) || "continue");
-							} catch (e) {
-								window.alert(rewindText(translate, "continue.fail", "继续失败: {error}").replace("{error}", String((e && e.message) || e)));
-							}
-						},
-					}, rewindText(translate, "continue.label", "继续"));
-				}
-				return h(ContinueButton, this.props);
-			}
-		}
-
-		function ContinueButton(props) {
-			const t = props.t || translate;
-			const sessions = rewindSessions;
-			const sessionId = props.sessionId || currentSessionId(sessions);
-			const [busy, setBusy] = useState(false);
-			const [notice, setNotice] = useState("");
-			const [info, setInfo] = useState(null);
-
-			useEffect(() => {
-				if (!sessionId) {
-					setInfo(null);
-					return;
-				}
-				let cancelled = false;
-				const tick = () => {
-					apiJson("/dsh-purge/continue?sessionId=" + encodeURIComponent(sessionId))
-						.then((data) => { if (!cancelled && data && data.ok) setInfo(data); })
-						.catch(() => {});
-				};
-				tick();
-				const timer = window.setInterval(tick, 1200);
-				return () => {
-					cancelled = true;
-					window.clearInterval(timer);
-				};
-			}, [sessionId]);
-
-			const canContinue = Boolean(info && info.canContinue);
-			const left = info ? Math.max(0, (info.continueMax || 0) - (info.continueUsed || 0)) : 0;
-			const runContinue = async () => {
-				if (!sessionId || busy || !canContinue) return;
-				setBusy(true);
-				setNotice("");
-				try {
-					const data = await apiJson("/dsh-purge/continue", {
-						method: "POST",
-						headers: { "content-type": "application/json" },
-						body: JSON.stringify({ sessionId }),
-					});
-					if (!data || !data.ok) throw new Error((data && data.error) || "continue");
-					setInfo((prev) => prev ? { ...prev, ...data, canContinue: false, continueUsed: data.used } : data);
-				} catch (e) {
-					setNotice(rewindText(t, "continue.fail", "继续失败: {error}").replace("{error}", String((e && e.message) || e)));
-				} finally {
-					setBusy(false);
-				}
-			};
-
-			const label = busy
-				? rewindText(t, "continue.busy", "继续中…")
-				: rewindText(t, "continue.label", "继续");
-			const title = notice
-				|| (canContinue
-					? rewindText(t, "continue.ready", "继续（还可 {left} 次）").replace("{left}", String(left))
-					: (info && info.reason && left <= 0
-						? rewindText(t, "continue.limit", "已达继续上限")
-						: rewindText(t, "continue.aria", "异常停止后继续")));
-			return h("button", {
-				type: "button",
-				className: "dshp-continue" + (canContinue ? " is-ready" : ""),
-				title,
-				"aria-label": rewindText(t, "continue.aria", "异常停止后继续"),
-				disabled: busy || !sessionId || !canContinue,
-				onMouseDown: (e) => e.preventDefault(),
-				onClick: (e) => {
-					e.preventDefault();
-					e.stopPropagation();
-					runContinue();
-				},
-			},
-				h("svg", { viewBox: "0 0 16 16", width: "14", height: "14", "aria-hidden": true },
-					h("path", { fill: "currentColor", d: "M4.2 2.8v10.4L13 8 4.2 2.8z" }),
-				),
-				label,
-			);
-		}
-
 		function rewindMenuNode(t, menuPos, menuRef, runRewind) {
 			const menu = h("div", {
 				className: "dshp-rewind-menu",
@@ -5712,534 +5680,12 @@ body[data-ds-dark-theme] .dshp-rewind-item span{color:var(--dsw-alias-label-tert
 			var module = { exports: {} };
 			var exports = module.exports;
 
-/* __DSH_PURGE_FULLSCREEN_BEGIN__ */
-function resolveRuntimeDocument(options) {
-  if (options && Object.prototype.hasOwnProperty.call(options, 'document')) {
-    return options.document || null
-  }
-  return typeof document !== 'undefined' ? document : null
-}
 
-function resolveRuntimeWindow(options) {
-  if (options && Object.prototype.hasOwnProperty.call(options, 'window')) {
-    return options.window || null
-  }
-  return typeof window !== 'undefined' ? window : null
-}
-
-function containsNode(parent, node) {
-  if (!parent || !node || parent === node) return false
-  return typeof parent.contains === 'function' && parent.contains(node)
-}
-
-// Shadow DOM hosts may retarget document.fullscreenElement to the host.
-// Read the target's own root first and keep unrelated fullscreen elements intact.
-function nativeFullscreenElement(runtimeDocument, target) {
-  let root = null
-  try { root = target?.getRootNode?.() } catch { /* restricted host */ }
-  const current = root?.fullscreenElement || root?.webkitFullscreenElement
-    || runtimeDocument?.fullscreenElement || runtimeDocument?.webkitFullscreenElement || null
-  if (current) return current
-  try { if (target?.matches?.(':fullscreen')) return target } catch { /* older browser */ }
-  try { if (target?.matches?.(':-webkit-full-screen')) return target } catch { /* unsupported selector */ }
-  return null
-}
-
-function nativeExitMethod(runtimeDocument) {
-  const method = runtimeDocument?.exitFullscreen || runtimeDocument?.webkitExitFullscreen || runtimeDocument?.webkitCancelFullScreen
-  return typeof method === 'function' ? method.bind(runtimeDocument) : null
-}
-
-function safelyExitNative(runtimeDocument, target, requestRecord = null) {
-  if (requestRecord?.exitRequested) return
-  const current = nativeFullscreenElement(runtimeDocument, target)
-  const ownsFullscreen = Boolean(
-    target && (current === target || containsNode(target, current)),
-  )
-  if (!ownsFullscreen || !nativeExitMethod(runtimeDocument)) return
-
-  if (requestRecord) requestRecord.exitRequested = true
-  try {
-    Promise.resolve(nativeExitMethod(runtimeDocument)()).catch(() => {})
-  } catch {
-    // Native exit is best-effort while a canceled request settles.
-  }
-}
-
-/**
- * Keep a workbench in a CSS-expanded state while opportunistically using the
- * browser fullscreen API. The runtime objects are injectable so the hook can
- * be exercised without a browser.
- */
-function useWorkbenchFullscreen(React, elementRef, options = {}) {
-  const [expanded, setExpanded] = React.useState(false)
-  const activeRef = React.useRef(false)
-  const nativeTargetRef = React.useRef(null)
-  const mountedRef = React.useRef(false)
-  const operationRef = React.useRef(0)
-  const pendingRequestRef = React.useRef(null)
-  const ownedExitRef = React.useRef(null)
-  const targetRef = React.useRef(null)
-  const documentRef = React.useRef(null)
-  const windowRef = React.useRef(null)
-
-  if (elementRef?.current) targetRef.current = elementRef.current
-  documentRef.current = resolveRuntimeDocument(options)
-  windowRef.current = resolveRuntimeWindow(options)
-
-  const readTarget = () => {
-    const target = elementRef?.current || null
-    if (target) targetRef.current = target
-    return target
-  }
-
-  const setActive = React.useCallback((next) => {
-    const value = Boolean(next)
-    activeRef.current = value
-    if (mountedRef.current) setExpanded(value)
-  }, [setExpanded])
-
-  const enter = React.useCallback(async () => {
-    const operation = ++operationRef.current
-    ownedExitRef.current = null
-    const target = readTarget()
-    const runtimeDocument = documentRef.current
-
-    // Mark the CSS fallback synchronously so a user gesture is not lost while
-    // requestFullscreen waits for the browser's permission/gesture handling.
-    setActive(true)
-
-    if (!target || typeof target.requestFullscreen !== 'function') return true
-
-    const requestRecord = {
-      operation,
-      target,
-      cancelled: false,
-      exitRequested: false,
-    }
-    pendingRequestRef.current = requestRecord
-
-    let request
-    try {
-      request = target.requestFullscreen()
-    } catch {
-      if (pendingRequestRef.current === requestRecord) pendingRequestRef.current = null
-      return true
-    }
-
-    try {
-      await request
-    } catch {
-      // A rejected native request leaves the CSS viewport-max fallback active.
-      if (pendingRequestRef.current === requestRecord) pendingRequestRef.current = null
-      return true
-    }
-
-    const stillPending = pendingRequestRef.current === requestRecord
-    if (stillPending) pendingRequestRef.current = null
-    if (!mountedRef.current || operationRef.current !== operation) {
-      if (stillPending && requestRecord.cancelled) {
-        safelyExitNative(runtimeDocument, target, requestRecord)
-      }
-      return false
-    }
-    if (nativeFullscreenElement(runtimeDocument, target) === target) {
-      nativeTargetRef.current = target
-    }
-    return true
-  }, [elementRef, setActive])
-
-  const exit = React.useCallback(async () => {
-    const operation = ++operationRef.current
-    const pendingRequest = pendingRequestRef.current
-    if (pendingRequest) pendingRequest.cancelled = true
-    const target = readTarget()
-    const runtimeDocument = documentRef.current
-    const current = nativeFullscreenElement(runtimeDocument, target)
-    const ownsFullscreen = Boolean(
-      target && (current === target || containsNode(target, current)),
-    )
-
-    const exitRecord = ownsFullscreen ? { operation, target } : null
-    ownedExitRef.current = exitRecord
-
-    setActive(false)
-    nativeTargetRef.current = null
-
-    if (!ownsFullscreen || !nativeExitMethod(runtimeDocument)) {
-      if (ownedExitRef.current === exitRecord) ownedExitRef.current = null
-      return false
-    }
-
-    let exited = false
-    for (let attempt = 0; attempt < 8; attempt += 1) {
-      if (operationRef.current !== operation || ownedExitRef.current !== exitRecord) break
-
-      const fullscreenElement = nativeFullscreenElement(runtimeDocument, target)
-      const stillOwned = fullscreenElement === target || containsNode(target, fullscreenElement)
-      if (!stillOwned || !nativeExitMethod(runtimeDocument)) break
-
-      if (pendingRequest) pendingRequest.exitRequested = true
-      let request
-      try {
-        request = nativeExitMethod(runtimeDocument)()
-      } catch {
-        break
-      }
-      try { await request } catch { break }
-      exited = true
-
-      // A browser may pop a nested child to its parent workbench in one call.
-      // Re-check and drain again, but stop when the API is stuck at one level.
-      if (nativeFullscreenElement(runtimeDocument, target) === fullscreenElement) break
-    }
-
-    if (ownedExitRef.current === exitRecord) {
-      ownedExitRef.current = null
-      if (operationRef.current === operation) setActive(false)
-    }
-    return exited
-  }, [elementRef, setActive])
-
-  const toggle = React.useCallback(() => (
-    activeRef.current ? exit() : enter()
-  ), [enter, exit])
-
-  const isExpanded = React.useCallback(() => activeRef.current, [])
-
-  React.useEffect(() => {
-    const runtimeDocument = documentRef.current
-    const runtimeWindow = windowRef.current
-    const eventTarget = runtimeDocument && typeof runtimeDocument.addEventListener === 'function'
-      ? runtimeDocument
-      : runtimeWindow && typeof runtimeWindow.addEventListener === 'function'
-        ? runtimeWindow
-        : null
-
-    const onFullscreenChange = () => {
-      const target = readTarget()
-      const current = nativeFullscreenElement(runtimeDocument, target)
-      if (!target) return
-
-      if (current === target) {
-        const ownedExit = ownedExitRef.current
-        if (ownedExit?.target === target && ownedExit.operation === operationRef.current) {
-          nativeTargetRef.current = null
-          setActive(false)
-          return
-        }
-        const pendingRequest = pendingRequestRef.current
-        if (pendingRequest?.target === target && pendingRequest.cancelled) {
-          nativeTargetRef.current = null
-          setActive(false)
-          safelyExitNative(runtimeDocument, target, pendingRequest)
-          return
-        }
-        nativeTargetRef.current = target
-        setActive(true)
-        return
-      }
-
-      // A nested SessionMap or shot overlay owns its own fullscreen session.
-      // It must not activate the outer workbench, and it must not deactivate an
-      // already-active fallback/native workbench while the child is open.
-      if (containsNode(target, current)) return
-
-      if (nativeTargetRef.current === target) {
-        nativeTargetRef.current = null
-        setActive(false)
-      }
-    }
-
-    const onKeyDown = (event) => {
-      if (event?.key !== 'Escape' || !activeRef.current) return
-
-      const target = readTarget()
-      const current = nativeFullscreenElement(runtimeDocument, target)
-      if (containsNode(target, current)) return
-
-      const nestedOverlay = typeof target?.querySelector === 'function'
-        && target.querySelector(
-          '.rt-session-map-expanded,.rt-shot-zoom,.dshp-modal-bg,.dshp-restart-mask,.dshp-auth-mask,.rt-modal,[role="dialog"][aria-modal="true"]',
-        )
-      if (nestedOverlay) return
-
-      event.preventDefault?.()
-      event.stopPropagation?.()
-      void exit()
-    }
-
-    mountedRef.current = true
-    eventTarget?.addEventListener('fullscreenchange', onFullscreenChange)
-    eventTarget?.addEventListener('keydown', onKeyDown)
-    onFullscreenChange()
-
-    return () => {
-      mountedRef.current = false
-      ++operationRef.current
-      const pendingRequest = pendingRequestRef.current
-      if (pendingRequest) pendingRequest.cancelled = true
-      eventTarget?.removeEventListener('fullscreenchange', onFullscreenChange)
-      eventTarget?.removeEventListener('keydown', onKeyDown)
-
-      const target = elementRef?.current || targetRef.current
-      const current = nativeFullscreenElement(runtimeDocument, target)
-      const ownsFullscreen = Boolean(
-        target
-          && (
-            nativeTargetRef.current === target
-              || pendingRequest?.target === target
-          )
-          && (current === target || containsNode(target, current)),
-      )
-      nativeTargetRef.current = null
-      activeRef.current = false
-
-      if (ownsFullscreen) safelyExitNative(runtimeDocument, target, pendingRequest)
-    }
-  }, [elementRef, exit, setActive])
-
-  return { expanded, enter, exit, toggle, isExpanded }
-}
-/* __DSH_PURGE_FULLSCREEN_END__ */
     var module = { exports: {} }
     var exports = module.exports
     Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' })
 
-    /* __DSH_PURGE_THEME_BEGIN__ */
-/*
- * Shared product theme state.
- *
- * This file is intentionally dependency-free because it is embedded into both
- * client factories by scripts/build-client.mjs. Keep the browser guards here:
- * the settings shell can be rendered by host test doubles and in restricted
- * webviews where localStorage, MutationObserver, or matchMedia is unavailable.
- */
-const PRODUCT_THEME_KEY = "dsh-purge-ui-theme";
-const PRODUCT_THEME_EVENT = "dsh-purge-ui-theme-change";
-const PRODUCT_THEME_MODES = Object.freeze(["dusk", "white", "system"]);
-const PRODUCT_THEME_DEFAULT = "dusk";
-
-function productThemeWindow(options) {
-	if (options && Object.prototype.hasOwnProperty.call(options, "window")) return options.window;
-	return typeof window !== "undefined" ? window : undefined;
-}
-
-function productThemeDocument(options, win) {
-	if (options && Object.prototype.hasOwnProperty.call(options, "document")) return options.document;
-	return typeof document !== "undefined" ? document : win && win.document;
-}
-
-function productThemeStorage(options, win) {
-	if (options && Object.prototype.hasOwnProperty.call(options, "storage")) return options.storage;
-	try { return win && win.localStorage; } catch { return undefined; }
-}
-
-function productThemeMode(value) {
-	return PRODUCT_THEME_MODES.includes(value) ? value : "";
-}
-
-function productThemeHost(options = {}) {
-	const win = productThemeWindow(options);
-	const doc = productThemeDocument(options, win);
-	const targets = [doc && doc.body, doc && doc.documentElement];
-	try {
-		for (const target of targets) {
-			if (!target) continue;
-			if (target.hasAttribute?.("data-ds-dark-theme") || target.hasAttribute?.("dark")) return "dusk";
-			const attr = String(target.getAttribute?.("data-theme") || "").toLowerCase();
-			if (attr === "dusk" || attr === "dark") return "dusk";
-			if (attr === "white" || attr === "light") return "white";
-		}
-
-		const root = doc && doc.documentElement;
-		const view = (doc && doc.defaultView) || win;
-		const computed = typeof options.getComputedStyle === "function"
-			? options.getComputedStyle(root)
-			: (view && typeof view.getComputedStyle === "function" ? view.getComputedStyle(root) : null);
-		const scheme = String(
-			(root && root.style && root.style.colorScheme)
-			|| (computed && (computed.colorScheme || computed.getPropertyValue?.("color-scheme")))
-			|| "",
-		).toLowerCase();
-		if (scheme.includes("dark")) return "dusk";
-		if (scheme.includes("light")) return "white";
-	} catch { /* host inspection is best effort */ }
-
-	try {
-		if (win && typeof win.matchMedia === "function" && win.matchMedia("(prefers-color-scheme: dark)").matches) {
-			return "dusk";
-		}
-	} catch { /* restricted webviews may throw */ }
-	return "white";
-}
-
-function createProductTheme(options = {}) {
-	const win = productThemeWindow(options);
-	const doc = productThemeDocument(options, win);
-	const storage = productThemeStorage(options, win);
-	const listeners = new Set();
-	let volatileMode = "";
-	let storageUnavailable = !storage;
-	let teardown = null;
-
-	const readStoredMode = () => {
-		if (!storage || typeof storage.getItem !== "function") {
-			storageUnavailable = true;
-			return "";
-		}
-		try {
-			const stored = productThemeMode(storage.getItem(PRODUCT_THEME_KEY));
-			storageUnavailable = false;
-			return stored;
-		} catch {
-			storageUnavailable = true;
-			return "";
-		}
-	};
-
-	const mode = () => {
-		if (volatileMode) return volatileMode;
-		const stored = readStoredMode();
-		if (stored) return stored;
-		return PRODUCT_THEME_DEFAULT;
-	};
-
-	const host = () => productThemeHost({ ...options, window: win, document: doc });
-	const read = () => {
-		const selected = mode();
-		return selected === "system" ? host() : selected;
-	};
-
-	const notify = () => {
-		const resolved = read();
-		const selected = mode();
-		for (const listener of [...listeners]) {
-			try { listener(resolved, selected); } catch { /* one subscriber cannot break the others */ }
-		}
-	};
-
-	const dispatch = () => {
-		if (!win || typeof win.dispatchEvent !== "function") {
-			notify();
-			return;
-		}
-		try {
-			const EventCtor = win.CustomEvent
-				|| (typeof CustomEvent !== "undefined" ? CustomEvent : undefined)
-				|| (typeof Event !== "undefined" ? Event : undefined);
-			if (typeof EventCtor === "function") {
-				win.dispatchEvent(new EventCtor(PRODUCT_THEME_EVENT, { detail: { mode: mode() } }));
-				return;
-			}
-		} catch { /* fall through to direct notification */ }
-		notify();
-	};
-
-	const start = () => {
-		if (teardown) return;
-		const cleanups = [];
-		const onThemeEvent = (event) => {
-			const selected = productThemeMode(event && event.detail && event.detail.mode);
-			if (selected) volatileMode = selected;
-			notify();
-		};
-		const onStorage = (event) => {
-			if (!event || event.key === PRODUCT_THEME_KEY || event.key === null) {
-				volatileMode = "";
-				notify();
-			}
-		};
-		const add = (target, type, listener, optionsArg) => {
-			if (!target || typeof target.addEventListener !== "function") return false;
-			try {
-				target.addEventListener(type, listener, optionsArg);
-				cleanups.push(() => {
-					try { target.removeEventListener?.(type, listener, optionsArg); } catch { /* ignore */ }
-				});
-				return true;
-			} catch { return false; }
-		};
-
-		add(win, PRODUCT_THEME_EVENT, onThemeEvent);
-		add(win, "storage", onStorage);
-
-		let media;
-		try {
-			media = win && typeof win.matchMedia === "function" ? win.matchMedia("(prefers-color-scheme: dark)") : null;
-			if (media) {
-				const onMedia = () => notify();
-				if (typeof media.addEventListener === "function") {
-					media.addEventListener("change", onMedia);
-					cleanups.push(() => { try { media.removeEventListener?.("change", onMedia); } catch { /* ignore */ } });
-				} else if (typeof media.addListener === "function") {
-					media.addListener(onMedia);
-					cleanups.push(() => { try { media.removeListener?.(onMedia); } catch { /* ignore */ } });
-				}
-			}
-		} catch { /* matchMedia is optional */ }
-
-		const Observer = (options && options.MutationObserver)
-			|| (win && win.MutationObserver)
-			|| (doc && doc.MutationObserver)
-			|| (typeof MutationObserver !== "undefined" ? MutationObserver : undefined);
-		try {
-			if (Observer && doc) {
-				const observer = new Observer(() => notify());
-				const config = { attributes: true, attributeFilter: ["data-ds-dark-theme", "data-theme", "dark", "class", "style"] };
-				if (doc.body) observer.observe(doc.body, config);
-				if (doc.documentElement) observer.observe(doc.documentElement, config);
-				cleanups.push(() => { try { observer.disconnect?.(); } catch { /* ignore */ } });
-			}
-		} catch { /* MutationObserver is optional */ }
-
-		teardown = () => {
-			for (const cleanup of cleanups.splice(0)) cleanup();
-			teardown = null;
-		};
-	};
-
-	const subscribe = (listener) => {
-		if (typeof listener !== "function") return () => {};
-		listeners.add(listener);
-		start();
-		return () => {
-			listeners.delete(listener);
-			if (listeners.size === 0 && teardown) teardown();
-		};
-	};
-
-	const set = (next) => {
-		const selected = productThemeMode(next);
-		if (!selected) return read();
-		let persisted = false;
-		if (storage && typeof storage.setItem === "function") {
-			try {
-				storage.setItem(PRODUCT_THEME_KEY, selected);
-				storageUnavailable = false;
-				persisted = true;
-			} catch { storageUnavailable = true; }
-		}
-		volatileMode = persisted ? "" : selected;
-		dispatch();
-		return read();
-	};
-
-	return Object.freeze({
-		key: PRODUCT_THEME_KEY,
-		event: PRODUCT_THEME_EVENT,
-		modes: PRODUCT_THEME_MODES,
-		defaultMode: PRODUCT_THEME_DEFAULT,
-		mode,
-		read,
-		set,
-		subscribe,
-		host,
-	});
-}
-
-const productTheme = createProductTheme();
-/* __DSH_PURGE_THEME_END__ */
+    
 
     const React = require('react')
     const rawH = React.createElement
@@ -7466,233 +6912,6 @@ const productTheme = createProductTheme();
 .rt-dock details.rt-pane[open]>summary,.rt-full details.rt-pane[open]>summary{padding-bottom:12px;border-bottom:1px solid var(--rt-border);margin-bottom:12px}
 @container workspace (max-width:560px){.rt-dock details.rt-pane{margin:12px 12px 0!important;padding:12px}}
 /* __DSH_PRODUCT_SKIN_BEGIN__ */
-/* One product palette for the outer frame, clean workspace, drill and dialogs.
- * Component styles consume these tokens; they do not define local palettes. */
-:where(.dshp-dock,.dshp-root,.dshp-auth-mask,.dshp-modal-bg,.dshp-restart-mask,.rt-dock,.rt-full) {
-  --ui-canvas:#f1f4f8;
-  --ui-surface:#ffffff;
-  --ui-subtle:#f6f8fb;
-  --ui-hover:#e9eef6;
-  --ui-line:#d8e1ed;
-  --ui-line-strong:#a3b5cc;
-  --ui-text:#1b2b40;
-  --ui-muted:#43566d;
-  --ui-primary:#336acb;
-  --ui-primary-hover:#2a59ad;
-  --ui-on-primary:#ffffff;
-  --ui-link:#285fbb;
-  --ui-selected:#e6effd;
-  --ui-selected-text:#204f9b;
-  --ui-nav:#ffffff;
-  --ui-success:#237650;
-  --ui-success-bg:#e9f5ee;
-  --ui-warning:#8e641a;
-  --ui-warning-bg:#fcf4e4;
-  --ui-danger:#b63f3f;
-  --ui-danger-bg:#fbeeed;
-  --ui-radius-control:9px;
-  --ui-radius-panel:16px;
-  --ui-control-height:34px;
-  --ui-feature-surface:#193858;
-  --ui-feature-line:#45698e;
-  --ui-feature-text:#f0f6ff;
-  --ui-feature-muted:#bed2ea;
-  --ui-feature-accent:#91baff;
-  --ui-feature-hover:#254c73;
-  --ui-panel-shadow:0 4px 14px rgb(27 43 64 / .04);
-
-  --ui-glass-surface:rgb(249 253 255 / .66);
-  --ui-glass-chrome:rgb(238 249 255 / .72);
-  --ui-glass-dense:rgb(245 251 255 / .9);
-  --ui-glass-edge:rgb(255 255 255 / .82);
-  --ui-glass-rim:rgb(255 255 255 / .94);
-  --ui-glass-glint:rgb(255 255 255 / .44);
-  --ui-glass-shadow:0 14px 34px rgb(35 77 104 / .09),inset 0 1px 0 var(--ui-glass-rim),inset 1px 0 0 rgb(255 255 255 / .35),inset 0 -1px 0 rgb(38 83 113 / .08);
-  --ui-glass-control-shadow:inset 0 1px 0 rgb(255 255 255 / .6),0 2px 5px rgb(33 64 90 / .04);
-  --ui-water-base:#c8e0ec;
-  --ui-water-deep:#b6cbdf;
-  --ui-water-light:rgb(238 255 255 / .92);
-  --ui-water-blue:rgb(128 181 219 / .54);
-  --ui-water-refraction:rgb(255 255 255 / .36);
-  --ui-text-display:40px;
-  --ui-text-body:13px;
-  --ui-text-control:13px;
-  --ui-text-label:12px;
-  --ui-text-helper:12px;
-  --ui-text-table:12px;
-  --ui-text-title:22px;
-  --ui-text-section:14px;
-  --ui-text-metric:24px;
-  --ui-leading-body:1.6;
-  --ui-leading-control:1.3;
-  --ui-leading-title:1.35;
-  --ui-space-1:4px;
-  --ui-space-2:8px;
-  --ui-space-3:12px;
-  --ui-space-4:16px;
-  --ui-space-5:24px;
-  --ui-font:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif;
-  --ui-mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
-  font-family:var(--ui-font);
-  --ui-scheme:light;
-  accent-color:var(--ui-primary);
-  -webkit-tap-highlight-color:transparent;
-}
-
-/* Explicit host/theme choices take precedence over the system fallback. */
-@media (prefers-color-scheme:dark) {
-  :where(.dshp-dock,.dshp-root,.dshp-auth-mask,.dshp-modal-bg,.dshp-restart-mask,.rt-dock,.rt-full):where(:not([data-theme=white]):not([data-theme=light])) {
-    --ui-canvas:#111820;--ui-surface:#1b2430;--ui-subtle:#222e3d;--ui-hover:#29394b;
-    --ui-line:#344253;--ui-line-strong:#52657b;--ui-text:#e9f0f8;--ui-muted:#a5b3c5;
-    --ui-link:#9ac3ff;--ui-selected:#243c5c;--ui-selected-text:#bed9ff;--ui-nav:#141c26;
-    --ui-success:#82c7a4;--ui-success-bg:#1d342b;--ui-warning:#dfbd78;--ui-warning-bg:#382f20;
-    --ui-danger:#f0a3a2;--ui-danger-bg:#3a2529;
-    --ui-feature-surface:#18304c;--ui-feature-line:#3b5e86;--ui-feature-text:#f0f6ff;--ui-feature-muted:#aec7e8;--ui-feature-hover:#234568;
-    --ui-panel-shadow:0 5px 16px rgb(0 0 0 / .14);
-    --ui-glass-surface:rgb(22 48 66 / .68);
-    --ui-glass-chrome:rgb(15 34 49 / .74);
-    --ui-glass-dense:rgb(17 37 53 / .93);
-    --ui-glass-edge:rgb(173 220 248 / .24);
-    --ui-glass-rim:rgb(211 239 255 / .3);
-    --ui-glass-glint:rgb(190 229 255 / .1);
-    --ui-glass-shadow:0 14px 34px rgb(0 10 22 / .2),inset 0 1px 0 var(--ui-glass-rim),inset 1px 0 0 rgb(185 228 255 / .09),inset 0 -1px 0 rgb(0 11 25 / .26);
-    --ui-glass-control-shadow:inset 0 1px 0 rgb(216 241 255 / .12),0 2px 5px rgb(0 10 22 / .12);
-    --ui-water-base:#0b2333;
-    --ui-water-deep:#10293f;
-    --ui-water-light:rgb(70 166 191 / .42);
-    --ui-water-blue:rgb(49 101 177 / .43);
-    --ui-water-refraction:rgb(175 235 255 / .13);
-    --ui-scheme:dark;
-  }
-}
-:where([dark],[data-theme=dusk],[data-theme=dark],html[data-ds-dark-theme],body[data-ds-dark-theme]) :where(.dshp-dock,.dshp-root,.dshp-auth-mask,.dshp-modal-bg,.dshp-restart-mask,.rt-dock,.rt-full):where(:not([data-theme=white]):not([data-theme=light])),
-:where(.dshp-dock,.dshp-root,.dshp-auth-mask,.dshp-modal-bg,.dshp-restart-mask,.rt-dock,.rt-full):is([dark],[data-theme=dusk],[data-theme=dark]) {
-  --ui-canvas:#111820;--ui-surface:#1b2430;--ui-subtle:#222e3d;--ui-hover:#29394b;
-  --ui-line:#344253;--ui-line-strong:#52657b;--ui-text:#e9f0f8;--ui-muted:#a5b3c5;
-  --ui-link:#9ac3ff;--ui-selected:#243c5c;--ui-selected-text:#bed9ff;--ui-nav:#141c26;
-  --ui-success:#82c7a4;--ui-success-bg:#1d342b;--ui-warning:#dfbd78;--ui-warning-bg:#382f20;
-  --ui-danger:#f0a3a2;--ui-danger-bg:#3a2529;
-  --ui-feature-surface:#18304c;--ui-feature-line:#3b5e86;--ui-feature-text:#f0f6ff;--ui-feature-muted:#aec7e8;--ui-feature-hover:#234568;
-  --ui-panel-shadow:0 5px 16px rgb(0 0 0 / .14);
-
-  --ui-glass-surface:rgb(22 48 66 / .68);
-  --ui-glass-chrome:rgb(15 34 49 / .74);
-  --ui-glass-dense:rgb(17 37 53 / .93);
-  --ui-glass-edge:rgb(173 220 248 / .24);
-  --ui-glass-rim:rgb(211 239 255 / .3);
-  --ui-glass-glint:rgb(190 229 255 / .1);
-  --ui-glass-shadow:0 14px 34px rgb(0 10 22 / .2),inset 0 1px 0 var(--ui-glass-rim),inset 1px 0 0 rgb(185 228 255 / .09),inset 0 -1px 0 rgb(0 11 25 / .26);
-  --ui-glass-control-shadow:inset 0 1px 0 rgb(216 241 255 / .12),0 2px 5px rgb(0 10 22 / .12);
-  --ui-water-base:#0b2333;
-  --ui-water-deep:#10293f;
-  --ui-water-light:rgb(70 166 191 / .42);
-  --ui-water-blue:rgb(49 101 177 / .43);
-  --ui-water-refraction:rgb(175 235 255 / .13);
-  --ui-scheme:dark;
-}
-:where([data-theme=white],[data-theme=light]) :where(.dshp-dock,.dshp-root,.dshp-auth-mask,.dshp-modal-bg,.dshp-restart-mask,.rt-dock,.rt-full):where(:not([data-theme=dusk]):not([data-theme=dark]):not([dark])),
-:where(.dshp-dock,.dshp-root,.dshp-auth-mask,.dshp-modal-bg,.dshp-restart-mask,.rt-dock,.rt-full):is([data-theme=white],[data-theme=light]) {
-  --ui-canvas:#f1f4f8;--ui-surface:#ffffff;--ui-subtle:#f6f8fb;--ui-hover:#e9eef6;
-  --ui-line:#d8e1ed;--ui-line-strong:#a3b5cc;--ui-text:#1b2b40;--ui-muted:#43566d;
-  --ui-link:#285fbb;--ui-selected:#e6effd;--ui-selected-text:#204f9b;--ui-nav:#ffffff;
-  --ui-success:#237650;--ui-success-bg:#e9f5ee;--ui-warning:#8e641a;--ui-warning-bg:#fcf4e4;
-  --ui-danger:#b63f3f;--ui-danger-bg:#fbeeed;
-  --ui-feature-surface:#193858;--ui-feature-line:#45698e;--ui-feature-text:#f0f6ff;--ui-feature-muted:#bed2ea;--ui-feature-hover:#254c73;
-  --ui-panel-shadow:0 4px 14px rgb(27 43 64 / .04);
-
-  --ui-glass-surface:rgb(249 253 255 / .66);
-  --ui-glass-chrome:rgb(238 249 255 / .72);
-  --ui-glass-dense:rgb(245 251 255 / .9);
-  --ui-glass-edge:rgb(255 255 255 / .82);
-  --ui-glass-rim:rgb(255 255 255 / .94);
-  --ui-glass-glint:rgb(255 255 255 / .44);
-  --ui-glass-shadow:0 14px 34px rgb(35 77 104 / .09),inset 0 1px 0 var(--ui-glass-rim),inset 1px 0 0 rgb(255 255 255 / .35),inset 0 -1px 0 rgb(38 83 113 / .08);
-  --ui-glass-control-shadow:inset 0 1px 0 rgb(255 255 255 / .6),0 2px 5px rgb(33 64 90 / .04);
-  --ui-water-base:#c8e0ec;
-  --ui-water-deep:#b6cbdf;
-  --ui-water-light:rgb(238 255 255 / .92);
-  --ui-water-blue:rgb(128 181 219 / .54);
-  --ui-water-refraction:rgb(255 255 255 / .36);
-  --ui-scheme:light;
-}
-
-:where(.dshp-dock,.dshp-root,.dshp-auth-mask,.dshp-modal-bg,.dshp-restart-mask,.rt-dock,.rt-full) :where(button,input,select,textarea) {
-  font-family:inherit;
-  touch-action:manipulation;
-}
-:where(.dshp-dock,.dshp-root,.dshp-auth-mask,.dshp-modal-bg,.dshp-restart-mask,.rt-dock,.rt-full) :where(button,input,select,textarea,summary,[tabindex]):focus-visible {
-  outline:2px solid var(--ui-link);
-  outline-offset:2px;
-}
-:where(.dshp-dock,.dshp-root,.rt-dock,.rt-full) :where(table,.dshp-metric,.rt-ov-metric,.rt-session-map-stat) {
-  font-variant-numeric:tabular-nums;
-}
-
-/* Typography is a product contract, including nested host components. */
-:is(.dshp-dock,.dshp-root,.dshp-auth-mask,.dshp-modal-bg,.dshp-restart-mask,.rt-dock,.rt-full) * {
-  font-family:var(--ui-font) !important;
-  letter-spacing:normal;
-}
-:is(.dshp-dock,.dshp-root,.dshp-auth-mask,.dshp-modal-bg,.dshp-restart-mask,.rt-dock,.rt-full) :is(pre,code,kbd,.rt-mono,.rt-code,.rt-md-code,.rt-r2-code,.rt-r2-pre,.rt-rep-http,.rt-skills-content,.rt-skills-diagnostics-content,.dshp-area,.dshp-editor),
-:is(.dshp-dock,.dshp-root,.rt-dock,.rt-full) :is(pre,code,.rt-mono,.rt-code,.rt-md-code,.rt-r2-code,.rt-r2-pre,.rt-rep-http,.rt-skills-content,.rt-skills-diagnostics-content) * {
-  font-family:var(--ui-mono) !important;
-  font-variant-ligatures:none;
-}
-:is(.dshp-dock,.dshp-root,.dshp-auth-mask,.dshp-modal-bg,.dshp-restart-mask,.rt-dock,.rt-full) :is(.dshp-btn,.dshp-dock-head button,.dshp-dock-tab,.dshp-auth-ops button,.rt-btn,.rt-icon-btn,.rt-hbtn,.rt-session-map-button,.rt-tab,.rt-subtab,.rt-concl-i,.rt-settings-localnav button) {
-  min-height:var(--ui-control-height);
-  border-radius:var(--ui-radius-control) !important;
-  font-family:var(--ui-font) !important;
-  font-size:var(--ui-text-control) !important;
-  font-weight:500 !important;
-  line-height:var(--ui-leading-control) !important;
-}
-:is(.dshp-dock,.dshp-root,.rt-dock,.rt-full) :is(.dshp-title,.rt-workspace-pagehead h1,.rt-ledger-heading h1,.rt-skills-pagehead h1,.rt-sessions-pagehead h1,.rt-settings-pagehead h1,.rt-collab-pagehead h1) {
-  font-size:var(--ui-text-title) !important;
-  font-weight:600;
-  line-height:var(--ui-leading-title);
-}
-:is(.dshp-dock,.dshp-root) .dshp-btn.dshp-btn-solid-danger {
-  background:var(--ui-danger-bg);
-  border-color:var(--ui-danger);
-  color:var(--ui-danger);
-}
-:is(.dshp-dock,.dshp-root) .dshp-btn.dshp-btn-solid-danger:hover:not(:disabled) {
-  background:var(--ui-danger);
-  color:var(--ui-canvas);
-}
-:is(.dshp-dock,.dshp-root,.rt-dock,.rt-full) :is(.dshp-pill,.dshp-cwd-badge,.dshp-now-mark,.rt-tag,.rt-sev,.rt-test,.rt-pri,.rt-avail,.rt-skills-badge,.rt-skills-card-badge,.rt-collab-readonly-badge,.rt-collab-config-badge,.rt-kb-kind,.rt-stage-tag,.rt-scorepts,.rt-ov-stage-chip) {
-  display:inline-flex;
-  align-items:center;
-  min-height:22px !important;
-  padding:1px 6px !important;
-  border-radius:4px !important;
-  font-family:var(--ui-font) !important;
-  font-size:var(--ui-text-label) !important;
-  font-weight:500 !important;
-  line-height:var(--ui-leading-control) !important;
-  white-space:nowrap;
-}
-:is(.dshp-dock,.dshp-root,.rt-dock,.rt-full) :is(.dshp-field,.rt-input,.rt-eng-select,select) {
-  font-size:var(--ui-text-control) !important;
-  font-weight:400 !important;
-  line-height:var(--ui-leading-control) !important;
-  border-radius:var(--ui-radius-control) !important;
-}
-/* A CSS caret keeps selects aligned with inputs across native widget themes. */
-:is(.dshp-dock,.dshp-root,.rt-dock,.rt-full) select {
-  appearance:none !important;
-  height:var(--ui-control-height) !important;
-  padding:0 30px 0 12px !important;
-  background-image:linear-gradient(45deg,transparent 50%,var(--ui-muted) 50%),linear-gradient(135deg,var(--ui-muted) 50%,transparent 50%) !important;
-  background-position:calc(100% - 14px) 50%,calc(100% - 10px) 50% !important;
-  background-size:4px 4px !important;
-  background-repeat:no-repeat !important;
-}
-
-/* Older skins cannot reset native widgets to a different scheme. */
-:is(.dshp-dock,.dshp-root,.dshp-auth-mask,.dshp-modal-bg,.dshp-restart-mask,.rt-dock,.rt-full){color-scheme:var(--ui-scheme)!important;}
-
-
 /* Product design: opaque graphite / lavender workspace. */
 .rt-dock,.rt-full{
   --rt-bg-base:var(--ui-canvas);--rt-bg-surface:var(--ui-surface);--rt-bg-subtle:var(--ui-subtle);--rt-bg-raised:var(--ui-hover);--rt-rail:var(--ui-surface);
@@ -14628,470 +13847,6 @@ const productTheme = createProductTheme();
 }
 
 
-/* Glass is a material layer; layout, semantic colours and interactions stay
- * owned by the existing components. No host content is used as a backdrop. */
-:is(.dshp-dock,.dshp-root,.dshp-auth-mask,.dshp-modal-bg,.dshp-restart-mask,.rt-dock,.rt-full) {
-  --ui-glass-blur:blur(22px) saturate(145%);
-  --ui-glass-mask-blur:blur(10px) saturate(110%);
-  --ui-glass-wash:linear-gradient(128deg,var(--ui-glass-glint),transparent 42%,transparent 72%,var(--ui-glass-glint));
-  --ui-material-card:var(--ui-glass-wash),var(--ui-glass-surface);
-  --ui-material-inset:var(--ui-glass-chrome);
-  --ui-material-reading:var(--ui-glass-dense);
-  --ui-water-backdrop:radial-gradient(ellipse at 8% 0%,var(--ui-water-light),transparent 62%),radial-gradient(ellipse at 95% 85%,var(--ui-water-blue),transparent 70%),var(--ui-water-texture),radial-gradient(ellipse at 72% 32%,var(--ui-water-refraction),transparent 52%),linear-gradient(135deg,var(--ui-water-base),var(--ui-water-deep));
-  --ui-water-texture:none;
-}
-
-/* Self-contained, static caustics. The refracted contour light lives behind
- * the UI, never on text or controls, so it cannot distort their hit targets. */
-:is(.dshp-dock,.dshp-root,.rt-dock,.rt-full) {
-  --ui-water-texture:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%221400%22%20height%3D%221000%22%20viewBox%3D%220%200%201400%201000%22%3E%3Cdefs%3E%3Cfilter%20id%3D%22water%22%20x%3D%22-20%25%22%20y%3D%22-20%25%22%20width%3D%22140%25%22%20height%3D%22140%25%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%22.004%20.007%22%20numOctaves%3D%222%22%20seed%3D%228%22%20result%3D%22noise%22%2F%3E%3CfeDisplacementMap%20in%3D%22SourceGraphic%22%20in2%3D%22noise%22%20scale%3D%22100%22%20xChannelSelector%3D%22R%22%20yChannelSelector%3D%22G%22%2F%3E%3CfeGaussianBlur%20stdDeviation%3D%221.3%22%2F%3E%3C%2Ffilter%3E%3ClinearGradient%20id%3D%22light%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23d5fbff%22%20stop-opacity%3D%22.05%22%2F%3E%3Cstop%20offset%3D%22.45%22%20stop-color%3D%22%23d5fbff%22%20stop-opacity%3D%22.6%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23d5fbff%22%20stop-opacity%3D%22.04%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cg%20filter%3D%22url%28%23water%29%22%20fill%3D%22none%22%20stroke%3D%22url%28%23light%29%22%3E%3Cpath%20stroke-width%3D%222%22%20d%3D%22M-100%20175C90-40%20395%2065%20555%20225S925%20425%201490%20100M-110%20310C120%2095%20330%20175%20540%20330S1000%20520%201490%20235M-100%20455C100%20230%20380%20290%20605%20455S1030%20645%201490%20390M-100%20615C130%20390%20370%20440%20600%20590S1055%20780%201490%20540M-100%20780C180%20555%20440%20610%20670%20760S1100%20905%201490%20700M-100%20930C200%20715%20430%20770%20695%20910S1130%201060%201490%20875%22%2F%3E%3Cpath%20stroke-width%3D%229%22%20opacity%3D%22.12%22%20d%3D%22M-100%20185C90-30%20395%2075%20555%20235S925%20435%201490%20110M-100%20465C100%20240%20380%20300%20605%20465S1030%20655%201490%20400M-100%20790C180%20565%20440%20620%20670%20770S1100%20915%201490%20710%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
-}
-
-/* Water belongs to one root in each window. Nested pages reveal that same
- * backdrop instead of restarting a wallpaper in every card. */
-.dshp-dock.dshp-studio-dock,
-.dshp-root:not(.dshp-dock .dshp-root),
-:is(.rt-dock.rt-studio:not(.rt-embedded),.rt-full.rt-studio) {
-  background-color:var(--ui-water-base) !important;
-  background-image:var(--ui-water-backdrop) !important;
-  background-size:auto,auto,1400px 1000px,auto,auto;
-  background-position:center,center,center top,center,center;
-  border-color:var(--ui-glass-edge);
-  box-shadow:0 24px 80px rgb(0 10 24 / .3),inset 0 1px 0 var(--ui-glass-rim),inset 1px 0 0 var(--ui-glass-edge);
-}
-.dshp-dock.dshp-studio-dock {border-radius:22px;}
-.rt-full.rt-studio {border-radius:0;box-shadow:none;}
-.dshp-dock.dshp-studio-dock .dshp-dock-head {border-radius:21px 21px 0 0;}
-
-/* Legacy page aliases consume the new material too. This also covers older
- * high-specificity split-pane rules without overriding their layout/state. */
-:is(.rt-dock.rt-studio,.rt-full.rt-studio) {
-  --rt-studio-white:var(--ui-glass-surface);
-  --rt-studio-dark:var(--ui-glass-dense);
-  --rt-studio-detail:var(--ui-glass-dense);
-  --rt-studio-soft:var(--ui-glass-chrome);
-  --rt-studio-detail-soft:var(--ui-glass-chrome);
-  --rt-bg-surface:var(--ui-glass-surface);
-  --rt-bg-subtle:var(--ui-glass-chrome);
-}
-:is(.dshp-dock,.dshp-root,.dshp-modal,.dshp-auth-modal,.dshp-restart-card) {
-  --dshp-paper:var(--ui-glass-surface);
-  --dshp-fill:var(--ui-glass-dense);
-}
-
-/* Continuous backdrop through both products; scrolling ownership unchanged. */
-.dshp-dock.dshp-studio-dock :is(.dshp-dock-body,.dshp-root,.dshp-studio-layout,.dshp-studio-main,.dshp-studio-purgify-host),
-:is(.rt-dock.rt-studio,.rt-full.rt-studio) :is(
-  .rt-body,.rt-page-content,.rt-workspace-pagehead,.rt-main,.rt-pane:where(:not(:has(>.rt-score-form))),
-  .rt-ov-scroll,.rt-settings,.rt-settings-scroll,.rt-ledger,.rt-ledger-main,.rt-ledger-page,
-  .rt-collab,.rt-collab-scroll,.rt-sessions,.rt-sessions-scroll,
-  .rt-artifacts,.rt-artifacts-scroll,.rt-skills,.rt-skills-workspace,
-  .rt-chain,.rt-ap,.rt-ap-h,.rt-hflow-wrap,.rt-rep-list
-),
-.dshp-dock.dshp-studio-dock .rt-dock.rt-embedded.rt-studio {
-  background:transparent !important;
-}
-.dshp-dock.dshp-studio-dock .rt-dock.rt-embedded.rt-studio {
-  border:0;
-  border-radius:0;
-  box-shadow:none;
-}
-
-/* Chrome has a stronger frost than cards. Insets form a thin lit upper rim
- * and a darker lower bevel, rather than an opaque outline around every box. */
-.dshp-dock.dshp-studio-dock .dshp-dock-head,
-.dshp-root.dshp-studio-root .dshp-studio-nav,
-:is(.rt-dock.rt-studio,.rt-full.rt-studio) > .rt-chrome > :is(.rt-nav,.rt-cmd),
-:is(.rt-dock.rt-studio,.rt-full.rt-studio) > :is(.rt-subnav,.rt-foot) {
-  background:var(--ui-glass-wash),var(--ui-glass-chrome) !important;
-  border-color:var(--ui-glass-edge);
-  box-shadow:inset 0 1px 0 var(--ui-glass-glint);
-  backdrop-filter:var(--ui-glass-blur);
-  -webkit-backdrop-filter:var(--ui-glass-blur);
-}
-
-/* Shared material for all page families, including the clean workbench. */
-:is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-page-content[data-page] :is(
-  .rt-card,.rt-ov-facts,.rt-ov-rail,.rt-ov-card,.rt-ledger-stats,.rt-ledger-table,.rt-ledger-list-pane,
-  .rt-ledger-detail,.rt-ledger-segments,.rt-table,.rt-settings-summary,.rt-settings-card,
-  .rt-collab-section,.rt-collab-config,.rt-collab-card,.rt-collab-role-card,
-  .rt-sessions-summary,.rt-sessions-group,.rt-sessions-empty-banner,
-  .rt-artifacts-section,.rt-skills-summary,.rt-skills-section,
-  .rt-skills-catalog,.rt-skills-detail,.rt-skills-card,.rt-skills-overview,
-  .rt-r2-proof,.rt-r2-section,.rt-r2-table-wrap,.rt-r2-group,.rt-r2-item,
-  .rt-rep,.rt-rep-group,.rt-rep-step,.rt-evi,.rt-shots,.rt-kb,
-  .rt-ap-stage,.rt-ap-col,.rt-hcol,.rt-kb-cat,.rt-kb-tpl,.rt-clip,.rt-hit-row,.rt-atest,.rt-sess
-),
-:is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-card,
-:is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-page-content[data-page=scores] > .rt-main > .rt-pane,
-:is(.dshp-dock,.dshp-root) :is(
-  .dshp-clean-card,.dshp-clean-overview .dshp-metrics,.dshp-group,
-  .dshp-studio-chapter > .dshp-panel,.dshp-rulelist,.dshp-skilllist,
-  .dshp-studio-main .dshp-panel
-) {
-  background:var(--ui-material-card);
-  border:1px solid var(--ui-glass-edge);
-  border-radius:var(--ui-radius-panel);
-  box-shadow:var(--ui-glass-shadow);
-  backdrop-filter:var(--ui-glass-blur);
-  -webkit-backdrop-filter:var(--ui-glass-blur);
-}
-/* Joined summary metrics share one glass slab with quiet inner dividers. */
-:is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-page-content[data-page] :is(.rt-ledger-stat,.rt-settings-summary-card,.rt-skills-stat,.rt-sessions-stat),
-.dshp-studio-root .dshp-clean-overview .dshp-metric {
-  background:transparent;
-  box-shadow:none;
-  border-color:var(--ui-glass-edge);
-  border-radius:0;
-}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-page-content[data-page] :is(.rt-ledger-stats,.rt-settings-summary,.rt-skills-summary,.rt-skills-overview,.rt-sessions-summary) {overflow:hidden;}
-
-/* Controls use the same glaze in all modules. Semantic primary, danger and
- * selection fills remain owned by the components; this adds only material. */
-:is(.dshp-dock,.dshp-root,.rt-dock.rt-studio,.rt-full.rt-studio) :is(
-  button,.rt-btn,.rt-icon-btn,.rt-hbtn,.rt-session-map-button,.dshp-btn,
-  .rt-input,.rt-textarea,.rt-settings-control,.rt-skills-search,.dshp-field,.rt-eng-select,select
-) {
-  box-shadow:var(--ui-glass-control-shadow);
-  border-color:var(--ui-glass-edge);
-}
-:is(.dshp-dock,.dshp-root,.rt-dock.rt-studio,.rt-full.rt-studio) :is(button,input,textarea,select):focus-visible {
-  outline:2px solid var(--ui-link);
-  outline-offset:3px;
-}
-:is(.dshp-dock,.dshp-root,.rt-dock.rt-studio,.rt-full.rt-studio) button:not(:disabled):where(:not(.dshp-btn-primary,.dshp-btn-danger,.dshp-btn-solid-danger,.rt-btn-primary,.rt-btn-danger)):hover {
-  border-color:var(--ui-line-strong);
-}
-:is(.dshp-dock,.dshp-root,.rt-dock.rt-studio,.rt-full.rt-studio) :is(
-  .rt-input,.rt-textarea,.rt-settings-control,.rt-skills-search,.rt-eng-select,.dshp-field,.dshp-area,.dshp-editor,textarea,select
-) {
-  /* Source forms have inline/high-specificity fills; all native fields still
-   * use this one reading material. Background images retain their carets. */
-  background-color:var(--ui-material-reading) !important;
-  color:var(--ui-text);
-}
-/* Native option popups must be opaque; an alpha colour becomes unreadable on
- * Windows where the popup has no relationship to the product backdrop. */
-:is(.dshp-dock,.dshp-root,.rt-dock.rt-studio,.rt-full.rt-studio) select option {
-  background:var(--ui-surface) !important;
-  color:var(--ui-text) !important;
-}
-
-/* Reading surfaces keep a dense tint. No per-row blur and no filters on text. */
-:is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-page-content[data-page] :is(
-  .rt-skills-content,.rt-skills-diagnostics-content,
-  .rt-md,.rt-evi-body,.rt-hit-evi,.rt-atest-notes,.rt-clip-body,.rt-kb-body,
-  .rt-code,.rt-md-code,.rt-r2-code,.rt-r2-pre,.rt-rep-http
-) {
-  background:var(--ui-glass-dense);
-}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-page-content[data-page] :is(.rt-row,.rt-vrow,.rt-score-row,.rt-r2-table) {
-  background:transparent;
-}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-page-content[data-page] :is(.rt-row.head,.rt-vrow.head,.rt-score-row.head,.rt-ledger-table-head) {
-  background:var(--ui-glass-chrome);
-}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-page-content[data-page] :is(.rt-row,.rt-vrow,.rt-score-row):hover {
-  background:var(--ui-hover);
-}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-page-content[data-page] :is(.rt-row.sel,.rt-vrow.sel,.rt-row.selected,.rt-row.is-selected) {
-  background:var(--ui-selected);
-}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-page-content[data-page] :is(.rt-toolbar,.rt-livebar,.rt-subtabs,.rt-r2-toolbar,.rt-settings-toolbar,.rt-sessions-toolbar,.rt-collab-toolbar,.rt-session-map-toolbar,.rt-skills-detail-toolbar,.rt-concl,.rt-session-map-header,.rt-session-map-summary,.rt-session-map-metadata,.rt-rep-tools,.rt-evi-head,.rt-rep-req-head,.rt-ap-head,.rt-ap-goal,.rt-rep-stage,.rt-sec,.rt-score-group) {
-  background:var(--ui-glass-chrome);
-  border-color:var(--ui-glass-edge);
-}
-/* The canvas owns an opaque water layer so the pale card wash cannot bleach it. */
-:is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-page-content[data-page] .rt-session-map-graph-pane {
-  background-color:var(--ui-water-base);
-  background-image:var(--ui-water-texture),linear-gradient(135deg,var(--ui-water-base),var(--ui-water-deep));
-  background-size:1400px 1000px,auto;
-  background-position:center top,center;
-}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-page-content[data-page] .rt-session-map-graph {background:transparent;}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-session-map {background:var(--ui-material-card);border:1px solid var(--ui-glass-edge);border-radius:var(--ui-radius-panel);box-shadow:var(--ui-glass-shadow);backdrop-filter:var(--ui-glass-blur);-webkit-backdrop-filter:var(--ui-glass-blur);}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-session-map.rt-session-map-expanded {background:var(--ui-glass-dense);}
-
-/* The main score has a refracted light band, brighter only at its rim. */
-:is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-ov-score-feature {
-  background:
-    radial-gradient(ellipse at 0% 0%,rgb(157 222 255 / .19),transparent 68%),
-    linear-gradient(120deg,rgb(48 103 159 / .5),rgb(21 58 91 / .88));
-  border-color:rgb(176 223 255 / .4);
-  box-shadow:var(--ui-glass-shadow),inset 0 0 28px rgb(135 210 255 / .08);
-  backdrop-filter:var(--ui-glass-blur);
-  -webkit-backdrop-filter:var(--ui-glass-blur);
-}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-ov-score-feature::before {
-  background:linear-gradient(180deg,transparent,var(--ui-feature-accent) 25%,rgb(226 248 255 / .95) 50%,var(--ui-feature-accent) 75%,transparent);
-  box-shadow:0 0 16px rgb(127 208 255 / .25);
-}
-
-/* Floating sheets use the same frost but stronger opacity than the canvas. */
-:is(.dshp-modal-bg,.dshp-auth-mask,.dshp-restart-mask) {
-  background:rgb(5 16 28 / .42);
-  backdrop-filter:var(--ui-glass-mask-blur);
-  -webkit-backdrop-filter:var(--ui-glass-mask-blur);
-}
-:is(.dshp-dock,.dshp-root,.dshp-modal-bg,.dshp-auth-mask,.dshp-restart-mask,.rt-dock.rt-studio,.rt-full.rt-studio) :is(
-  .dshp-modal,.dshp-auth-modal,.dshp-restart-card,.rt-modal-box,.rt-shot-zoom
-) {
-  background:var(--ui-glass-wash),var(--ui-glass-dense);
-  border:1px solid var(--ui-glass-edge);
-  border-radius:var(--ui-radius-panel);
-  box-shadow:var(--ui-glass-shadow);
-  backdrop-filter:var(--ui-glass-blur);
-  -webkit-backdrop-filter:var(--ui-glass-blur);
-}
-
-/* Graceful accessibility fallbacks: no animation or full-canvas displacement
- * is required for this skin. Unsupported blur keeps the same legible layout. */
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
-  :is(.dshp-dock,.dshp-root,.rt-dock,.rt-full) {--ui-glass-surface:var(--ui-surface);--ui-glass-chrome:var(--ui-nav);--ui-glass-dense:var(--ui-surface);}
-}
-@media (prefers-reduced-transparency:reduce) {
-  :is(.dshp-dock,.dshp-root,.dshp-auth-mask,.dshp-modal-bg,.dshp-restart-mask,.rt-dock,.rt-full) {--ui-glass-surface:var(--ui-surface);--ui-glass-chrome:var(--ui-nav);--ui-glass-dense:var(--ui-surface);--ui-glass-blur:none;--ui-glass-mask-blur:none;--ui-water-texture:none;--ui-glass-wash:none;}
-}
-@media (forced-colors:active) {
-  :is(.dshp-dock,.dshp-root,.dshp-auth-mask,.dshp-modal-bg,.dshp-restart-mask,.rt-dock,.rt-full) {--ui-glass-shadow:none;--ui-glass-control-shadow:none;--ui-water-texture:none;--ui-glass-wash:none;--ui-glass-blur:none;--ui-glass-mask-blur:none;}
-}
-
-/* Blur creates a containing block for fixed descendants. Drop only ancestor
- * frost while a local fullscreen map or confirmation sheet is open. */
-:is(.dshp-dock,.dshp-root,.rt-dock.rt-studio,.rt-full.rt-studio) :has(.rt-session-map-expanded,.dshp-modal-bg,.rt-modal,.rt-shot-zoom) {
-  backdrop-filter:none !important;
-  -webkit-backdrop-filter:none !important;
-}
-/* Semantic borders must survive the material's neutral edge treatment. */
-:is(.dshp-dock,.dshp-root,.rt-dock.rt-studio,.rt-full.rt-studio) :is(.dshp-btn-danger,.dshp-btn-solid-danger,.rt-btn-danger) {border-color:var(--ui-danger);}
-:is(.dshp-dock,.dshp-root,.rt-dock.rt-studio,.rt-full.rt-studio) :is(.dshp-btn-primary,.rt-btn-primary) {border-color:var(--ui-primary);}
-
-/* These compounds outrank the older page-specific layout skins. */
-:is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-page-content[data-page] :is(
-  .rt-main > .rt-toolbar,
-  .rt-session-map .rt-session-map-head,.rt-session-map .rt-session-map-note,
-  .rt-session-map .rt-session-map-toolbar,.rt-session-map .rt-session-map-foot
-) {background:var(--ui-glass-chrome);border-color:var(--ui-glass-edge);}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-session-map :is(.rt-session-map-layout,.rt-session-map-stats) {background:transparent;}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-session-map .rt-session-map-stat {background:var(--ui-glass-chrome);border-color:var(--ui-glass-edge);}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-session-map-toolbar .rt-input {background:var(--ui-glass-dense);}
-
-:is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-page-content[data-page] :is(.rt-sec-body,.rt-sessions-group-content) {background:transparent;}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-page-content[data-page] .rt-cred {background:var(--ui-glass-dense);}
-/* This clean wrapper is structural; frost only the actual cards inside it. */
-.dshp-studio-root .dshp-studio-purgify {backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;}
-
-:is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-shot-zoom-cap {color:var(--ui-text);line-height:var(--ui-leading-body);}
-
-/* Detail content belongs to the enclosing card, just like Overview content.
- * Only code, raw evidence and editable fields receive the denser reading tint. */
-:is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-page-content[data-page] :is(
-  .rt-ledger-detail-body,.rt-ledger-detail-head,.rt-skills-detail-scroll,
-  .rt-artifacts-content,.rt-session-map-layout,.rt-skills-list
-) {background:transparent;}
-.dshp-studio-root .dshp-studio-nav-item:not([aria-selected=true]) {background:transparent;}
-
-/* Tables, filters and action rows align to the same content lane as Overview.
- * Individual pages keep their own grid columns and scroll containers. */
-:is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-page-content[data-page] > .rt-main > .rt-table {
-  min-height:0;
-  margin:0 var(--rt-page-x) var(--rt-page-y);
-}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-page-content[data-page] > .rt-main > .rt-toolbar {
-  padding:0 var(--rt-page-x) 14px;
-  background:transparent;
-  border-bottom:0;
-}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-page-content[data-page] > .rt-main > :is(.rt-concl,.rt-subtabs) {
-  margin:0 var(--rt-page-x) 12px;
-  padding:8px 12px;
-  background:var(--ui-material-inset);
-  border:1px solid var(--ui-glass-edge);
-  border-radius:var(--ui-radius-control);
-}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-page-content[data-page=knowledge] :is(.rt-kb-filter,.rt-kb-cats) {
-  background:transparent;
-  padding:8px var(--rt-page-x) 12px;
-}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-kb-cats:empty {display:none;}
-
-/* Connections keep their visual weight when the camera zooms out. */
-:is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-session-map-edge {
-  stroke:color-mix(in srgb,var(--ui-link) 75%,var(--ui-muted));
-  stroke-width:2.25;
-  stroke-linecap:round;
-  stroke-linejoin:round;
-  opacity:.9;
-  vector-effect:non-scaling-stroke;
-}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-session-map-edge.orphan {
-  stroke:var(--ui-warning);
-}
-
-/* Graph nodes and local metadata use the same surface palette as the cards. */
-:is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-session-map-node rect {
-  fill:var(--ui-glass-surface);
-  stroke:color-mix(in srgb,var(--ui-muted) 60%,var(--ui-line-strong));
-  stroke-width:1.25;
-  vector-effect:non-scaling-stroke;
-}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-session-map-node.orphan rect {
-  stroke:var(--ui-warning);
-}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-session-map-node:hover rect {
-  stroke:var(--ui-link);
-  stroke-width:1.75;
-}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-session-map-node.selected rect {
-  fill:var(--ui-selected);
-  stroke:var(--ui-link);
-  stroke-width:2;
-}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-session-map-node:focus-visible rect {
-  stroke:var(--ui-link);
-  stroke-width:2.5;
-}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-page-content .rt-foot {
-  background:transparent;
-  color:var(--ui-muted);
-  border-color:var(--ui-glass-edge);
-}
-
-/* Nested records are insets inside a glass card, not another elevated panel.
- * This keeps dense record pages as quiet as Overview's score list. */
-:is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-page-content[data-page] :is(
-  .rt-sessions-group .rt-sess,.rt-artifacts-content .rt-cred,
-  .rt-artifacts-content .rt-file,.rt-artifacts-content .rt-access,
-  .rt-score-detail .rt-hit-row,.rt-r2-section .rt-r2-item,
-  .rt-r2-section .rt-r2-group,.rt-rep-group .rt-rep-step
-) {
-  background:var(--ui-material-inset);
-  border:1px solid var(--ui-glass-edge);
-  border-radius:var(--ui-radius-control);
-  box-shadow:none;
-  backdrop-filter:none;
-  -webkit-backdrop-filter:none;
-}
-
-:is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-page-content[data-page=scores] > .rt-main > .rt-pane {
-  margin:0 var(--rt-page-x) 16px;
-  padding:16px;
-  border-bottom-color:var(--ui-glass-edge) !important;
-}
-
-/* Compact filters and native field variants share one inset/control material. */
-:is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-page-content[data-page] :is(
-  .rt-ledger-advanced,.rt-settings-localnav,.rt-settings-pagehead-context,
-  .rt-skills-filters,.rt-skills-catalog-head
-) {background:var(--ui-material-inset);border-color:var(--ui-glass-edge);border-radius:var(--ui-radius-control);}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-page-content[data-page] .rt-concl-i:not(.on) {background:var(--ui-material-inset);}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-session-map-toolbar :is(.rt-input,.rt-session-map-button) {background:var(--ui-material-reading);}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-page-content[data-page] .rt-skills-card[aria-pressed=true] {background:var(--ui-selected);border-color:var(--ui-link);box-shadow:none;}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-page-content[data-page] .rt-skills-card:not([aria-pressed=true]):hover {background:var(--ui-hover);border-color:var(--ui-line-strong);}
-
-/* A map is the card; its layout section is only a transparent frame. */
-:is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-collab-page .rt-collab-scope {background:transparent;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-page-content[data-page] .rt-session-map-detail {background:var(--ui-material-reading);}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-page-content[data-page] :is(.rt-empty,.rt-r2-empty,.rt-skills-empty,.rt-skills-no-results,.rt-skills-status,.rt-skills-loading,.rt-settings-diagnostic-empty,.rt-settings-loading,.rt-sessions-loading,.rt-session-map-empty-info,.rt-ap-none,.rt-rep-no) {
-  background:var(--ui-material-inset);
-  color:var(--ui-muted);
-  border-color:var(--ui-glass-edge);
-  border-radius:var(--ui-radius-control);
-  font-size:var(--ui-text-helper);
-  line-height:var(--ui-leading-body);
-}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio) :is(.rt-session-map-empty,.rt-ledger-detail-empty) {color:var(--ui-muted);font-size:var(--ui-text-body);}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-page-content[data-page] :is(.rt-ap-none,.rt-rep-no) {padding:12px;}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-collab-prompts > .rt-split {background:transparent;border-color:var(--ui-glass-edge);border-radius:var(--ui-radius-control);}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-collab-prompts > .rt-split > .rt-list {background:var(--ui-material-inset);border-color:var(--ui-glass-edge);}
-
-/* Mouse focus and keyboard focus both keep an explicit field accent. */
-:is(.dshp-dock,.dshp-root) :is(.dshp-field,.dshp-area,.dshp-editor,select,textarea):focus,
-:is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-page-content[data-page] :is(.rt-input,.rt-textarea,.rt-settings-control,select,textarea):focus {
-  border-color:var(--ui-link);
-  box-shadow:var(--ui-glass-control-shadow),0 0 0 1px var(--ui-link);
-}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-session-map.rt-session-map-expanded {
-  background-color:var(--ui-water-base);
-  background-image:var(--ui-water-backdrop);
-  background-size:auto,auto,1400px 1000px,auto,auto;
-  background-position:center,center,center top,center,center;
-}
-/* Embedded clean lists are quiet insets within the enclosing glass panel. */
-.dshp-studio-root .dshp-studio-main :is(.dshp-rulelist,.dshp-skilllist) {
-  background:var(--ui-material-inset);
-  border-radius:var(--ui-radius-control);
-  box-shadow:none;
-  backdrop-filter:none;
-  -webkit-backdrop-filter:none;
-}
-
-/* Report sections use the same heading/content inset as Overview panels. */
-:is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-r2-section {padding:20px;margin-bottom:16px;}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-r2-section > .rt-r2-h3 {margin:0 0 16px;}
-
-/* Running is host metadata, not inferred traffic or a task handoff. */
-:is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-session-map-flow {
-  fill:none;
-  stroke:var(--ui-success);
-  stroke-linecap:round;
-  stroke-dasharray:.01 99.99;
-  vector-effect:non-scaling-stroke;
-  pointer-events:none;
-  animation:dsh-session-map-flow 2.8s linear infinite;
-}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-session-map-flow-halo{stroke-width:14;opacity:.26}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-session-map-flow-point{stroke-width:6;opacity:1}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-session-map-live-ring {
-  fill:none;
-  stroke:var(--ui-success);
-  stroke-width:1.5;
-  pointer-events:none;
-  animation:dsh-session-map-live 2.8s ease-in-out infinite;
-}
-@keyframes dsh-session-map-flow{from{stroke-dashoffset:0}to{stroke-dashoffset:-100}}
-@keyframes dsh-session-map-live{0%,100%{opacity:.25}50%{opacity:.9}}
-@media(prefers-reduced-motion:reduce){
-  :is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-session-map-flow{animation:none;stroke-dashoffset:-50}
-  :is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-session-map-live-ring{animation:none;opacity:.65}
-}
-
-:is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-session-map .rt-session-map-node{cursor:grab;touch-action:none}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-session-map-graph-pane[data-dragging=true] .rt-session-map-node{cursor:grabbing}
-
-/* Keep an opaque, viewport-sized backing store under asynchronous scroll
- * tiles. Never promote the entire long document with transform/will-change:
- * that also changes the containing block of the map and confirmation sheets. */
-.dshp-dock.dshp-studio-dock,
-.dshp-root.dshp-studio-root,
-.rt-full.rt-studio {
-  isolation:isolate;
-}
-.dshp-dock.dshp-studio-dock > .dshp-dock-body,
-:is(.rt-dock.rt-studio,.rt-full.rt-studio) > .rt-body {
-  background:var(--ui-water-backdrop) !important;
-  background-color:var(--ui-water-base) !important;
-  background-size:auto,auto,1400px 1000px,auto,auto;
-  background-position:center,center,center top,center,center;
-  background-attachment:scroll;
-}
-
-/* Tall reading panels keep the tint, glint and rim without allocating a live
- * blur layer as tall as their content. Bounded chrome and floating sheets
- * retain the original frost; no scrolling or fixed-position semantics change. */
-:is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-page-content[data-page] :is(
-  .rt-settings-card,.rt-ledger-list-pane,.rt-ledger-detail,.rt-ledger-table,
-  .rt-table,.rt-r2-section,.rt-r2-group,.rt-rep,.rt-rep-group,
-  .rt-sessions-group,.rt-artifacts-section,.rt-skills-catalog,.rt-skills-detail,
-  .rt-collab-section,.rt-kb
-),
-.dshp-studio-root .dshp-studio-main :is(.dshp-clean-card,.dshp-panel) {
-  background:var(--ui-glass-wash),var(--ui-glass-dense);
-  backdrop-filter:none;
-  -webkit-backdrop-filter:none;
-}
-
-
 /* Detail surfaces are the last presentation layer for dense, expanded data.
  * The source components keep their data and interaction semantics; this file
  * only gives them the same material hierarchy as the surrounding workbench. */
@@ -15419,167 +14174,6 @@ const productTheme = createProductTheme();
 :is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-page-content[data-page] .rt-sessions-group .rt-sec{border-left-color:var(--ui-link)}
 :is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-page-content[data-page] .rt-sessions-group .rt-sec.t-queue{border-left-color:var(--ui-warning)}
 :is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-page-content[data-page] .rt-sessions-group .rt-sec.t-test{border-left-color:var(--ui-success)}
-
-
-/* Workspace layout: one navigation rail, one context row, then page content.
- * Compact mode is measured from the actual plugin width, including full views. */
-:is(.dshp-dock,.dshp-root,.rt-dock,.rt-full){--ui-sidebar-width:176px}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio)[data-nav-layout=sidebar]{
-  display:grid!important;
-  grid-template-columns:var(--ui-sidebar-width) minmax(0,1fr)!important;
-  grid-template-rows:auto auto minmax(320px,1fr) auto!important;
-  grid-template-areas:"nav cmd" "nav sub" "nav body" "nav foot"!important;
-}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio)[data-nav-layout]>.rt-chrome>.rt-nav{
-  display:flex!important;
-  flex-direction:column!important;
-  align-items:stretch;
-  align-content:stretch;
-  justify-content:flex-start;
-  flex-wrap:nowrap;
-  gap:0;
-  min-width:0;
-  min-height:0;
-  width:auto;
-  padding:20px 12px;
-  overflow:auto;
-  border:0;
-  background:var(--ui-glass-wash),var(--ui-glass-chrome)!important;
-  box-shadow:inset -1px 0 0 var(--ui-glass-edge);
-}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio)[data-nav-layout=sidebar]>.rt-chrome>.rt-nav{grid-area:nav!important;grid-column:1!important;grid-row:1/-1!important}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio)[data-nav-layout=sidebar]>.rt-chrome>.rt-cmd{grid-area:cmd!important;grid-column:2!important;grid-row:1!important}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio)[data-nav-layout=sidebar]>.rt-subnav{grid-area:sub!important;grid-column:2!important;grid-row:2!important}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio)[data-nav-layout=sidebar]>.rt-body{grid-area:body!important;grid-column:2!important;grid-row:3!important}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio)[data-nav-layout=sidebar]>.rt-foot{grid-area:foot!important;grid-column:2!important;grid-row:4!important}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio)[data-nav-layout] .rt-nav>.rt-title{display:none}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio)[data-nav-layout] .rt-nav .rt-workspace-brand{min-width:0;margin:0 0 24px;padding:0 8px;gap:8px}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio)[data-nav-layout] .rt-nav-groups{
-  display:flex!important;
-  flex-direction:column!important;
-  flex:0 0 auto;
-  align-items:stretch;
-  gap:6px;
-  min-width:0;
-  width:100%;
-  padding:0;
-  margin:0;
-  border:0;
-  background:transparent;
-}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio)[data-nav-layout] :is(.rt-nav-caption,.rt-nav-section-break){
-  display:block;
-  color:var(--ui-muted);
-  font-size:var(--ui-text-helper);
-  font-weight:500;
-  line-height:var(--ui-leading-body);
-  padding:0 12px;
-  margin:0 0 10px;
-}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio)[data-nav-layout] .rt-nav-section-break{margin:18px 0 6px;padding-top:18px;border-top:1px solid var(--ui-glass-edge)}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio)[data-nav-layout] .rt-nav .rt-tab-group{
-  position:relative;
-  display:flex;
-  flex:0 0 auto;
-  align-items:center;
-  justify-content:flex-start;
-  width:100%;
-  min-height:42px;
-  gap:10px;
-  padding:10px 12px;
-  border:1px solid transparent;
-  border-radius:var(--ui-radius-control);
-  background:transparent;
-  box-shadow:none;
-  color:var(--ui-muted);
-}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio)[data-nav-layout] .rt-nav .rt-tab-group:hover{background:var(--ui-glass-surface);border-color:var(--ui-glass-edge);color:var(--ui-text)}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio)[data-nav-layout] .rt-nav .rt-tab-group.on{background:var(--ui-selected);border-color:var(--ui-glass-edge);box-shadow:var(--ui-glass-control-shadow);color:var(--ui-selected-text)}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio)[data-nav-layout] .rt-nav .rt-tab-group.on::after{display:block;content:"";position:absolute;left:0;right:auto;top:10px;bottom:10px;width:3px;height:auto;border-radius:0 3px 3px 0;background:var(--ui-link)}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio)[data-nav-layout] .rt-nav .rt-nav-label{overflow:visible;text-overflow:clip;white-space:nowrap}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio)[data-nav-layout]>.rt-chrome>.rt-cmd{min-height:58px;padding:10px 24px}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio)[data-nav-layout]>.rt-subnav{padding:8px 24px;gap:6px;background:transparent!important;border-bottom:0}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio)[data-nav-layout]>.rt-subnav .rt-tab{background:var(--ui-glass-chrome);border-color:var(--ui-glass-edge);box-shadow:var(--ui-glass-control-shadow)}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio)[data-nav-layout]>.rt-subnav .rt-tab.on{background:var(--ui-selected);color:var(--ui-selected-text)}
-
-/* Query surfaces are real cards; internal rows never paint square backplates. */
-:is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-ledger-query-card{
-  flex:0 0 auto;
-  min-width:0;
-  padding:16px;
-  margin:0 0 16px;
-  background:var(--ui-material-card);
-  border:1px solid var(--ui-glass-edge);
-  border-radius:var(--ui-radius-panel);
-  box-shadow:var(--ui-glass-shadow);
-  backdrop-filter:var(--ui-glass-blur);
-  -webkit-backdrop-filter:var(--ui-glass-blur);
-}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-ledger-query-card :is(.rt-ledger-toolbar,.rt-toolbar-row,.rt-ledger-conclusion){background:transparent!important;box-shadow:none;border:0;border-radius:0}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-ledger-query-card .rt-ledger-toolbar{padding:0;gap:12px}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-ledger-query-card .rt-ledger-primary-tools{display:flex;flex-wrap:wrap;gap:8px}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-ledger-query-card .rt-ledger-filter-view-row{padding-top:12px;align-items:center}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-ledger-query-card .rt-ledger-conclusion{padding:12px 0 0;margin:12px 0 0;border-top:1px solid var(--ui-glass-edge);gap:8px}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-ledger-query-card .rt-ledger-advanced{flex:0 1 auto;max-width:100%;border-radius:var(--ui-radius-control);background:var(--ui-material-inset)}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-ledger-query-card .rt-ledger-advanced[open]{flex:1 1 100%}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-ledger-query-card .rt-ledger-view-tools{margin-left:auto}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-ledger-main{overflow:auto}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-ledger-main>.rt-ledger-list-detail{flex:1 0 260px;min-height:260px}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-ledger-query-card .rt-concl-i{border-radius:var(--ui-radius-control)!important}
-
-/* The compact shell is based on component width rather than browser width. */
-:is(.rt-dock.rt-studio,.rt-full.rt-studio)[data-nav-layout=compact]{
-  grid-template-columns:minmax(0,1fr)!important;
-  grid-template-rows:auto auto auto minmax(320px,1fr) auto!important;
-  grid-template-areas:"nav" "cmd" "sub" "body" "foot"!important;
-}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio)[data-nav-layout=compact]>.rt-chrome>.rt-nav{grid-area:nav!important;grid-column:1!important;grid-row:1!important;padding:10px 12px;overflow:visible;box-shadow:inset 0 -1px 0 var(--ui-glass-edge)}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio)[data-nav-layout=compact]>.rt-chrome>.rt-cmd{grid-area:cmd!important;grid-column:1!important;grid-row:2!important;padding:10px 16px}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio)[data-nav-layout=compact]>.rt-subnav{grid-area:sub!important;grid-column:1!important;grid-row:3!important;padding:8px 16px}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio)[data-nav-layout=compact]>.rt-body{grid-area:body!important;grid-column:1!important;grid-row:4!important}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio)[data-nav-layout=compact]>.rt-foot{grid-area:foot!important;grid-column:1!important;grid-row:5!important}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio)[data-nav-layout=compact] :is(.rt-nav-caption,.rt-nav-section-break,.rt-workspace-brand){display:none!important}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio)[data-nav-layout=compact] .rt-nav-groups{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio)[data-nav-layout=compact] .rt-nav .rt-tab-group{min-height:38px;justify-content:center;gap:6px;padding:8px}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio)[data-nav-layout=compact] .rt-nav-symbol{width:14px;height:14px}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio)[data-nav-layout=compact] .rt-nav .rt-tab-group.on::after{left:10px;right:10px;top:auto;bottom:0;width:auto;height:2px;border-radius:2px}
-.dshp-studio-root .dshp-studio-layout{grid-template-columns:var(--ui-sidebar-width) minmax(0,1fr)}
-@container settings (max-width:760px){.dshp-studio-root .dshp-studio-layout{grid-template-columns:minmax(0,1fr)}}
-
-:is(.rt-dock.rt-studio,.rt-full.rt-studio)[data-nav-layout] .rt-nav .rt-workspace-brand{order:0}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio)[data-nav-layout] .rt-nav>.rt-nav-caption{order:1}
-:is(.rt-dock.rt-studio,.rt-full.rt-studio)[data-nav-layout] .rt-nav>.rt-nav-groups{order:2}
-@container rt (max-width:540px){
-  :is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-ledger-stats{grid-template-columns:repeat(2,minmax(0,1fr));}
-  :is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-ledger-stat{padding:12px;min-width:0;}
-  :is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-ledger-stat-label{white-space:normal;overflow:visible;text-overflow:clip;}
-}
-/* Clean workspace and drill pages share the same navigation states. */
-.dshp-studio-root .dshp-studio-nav .dshp-studio-nav-item{
-  position:relative;
-  padding:10px 12px;
-  background:transparent!important;
-  border:1px solid transparent;
-  border-radius:var(--ui-radius-control);
-  box-shadow:none;
-  color:var(--ui-muted);
-}
-.dshp-studio-root .dshp-studio-nav .dshp-studio-nav-item:hover:not(:disabled){background:var(--ui-glass-surface)!important;border-color:var(--ui-glass-edge);color:var(--ui-text)}
-.dshp-studio-root .dshp-studio-nav .dshp-studio-nav-item[aria-selected=true]{background:var(--ui-selected)!important;border-color:var(--ui-glass-edge);box-shadow:var(--ui-glass-control-shadow);color:var(--ui-selected-text)}
-.dshp-studio-root .dshp-studio-nav .dshp-studio-nav-item[aria-selected=true]::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:var(--ui-link)}
-/* At narrow widths the page owns vertical scrolling; detail panes remain bounded. */
-@container rt (max-width:950px){
-  :is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-ledger-main{overflow:visible}
-}
-@container workspace (max-width:950px){
-  :is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-ledger-main{overflow:visible}
-}
-/* Sticky labels must mask rows passing underneath them. */
-:is(.rt-dock.rt-studio,.rt-full.rt-studio) .rt-page-content[data-page] .rt-ledger-list-pane>.rt-ledger-table-head{
-  background:var(--ui-glass-wash),var(--ui-surface);
-  backdrop-filter:var(--ui-glass-blur);
-  -webkit-backdrop-filter:var(--ui-glass-blur);
-}
 
 /* __DSH_PRODUCT_SKIN_END__ */
 `    /* ---------------------------------------------------------- 桥接与状态 */
@@ -22707,15 +21301,6 @@ const productTheme = createProductTheme();
 					t: ctx.locale.bind(NS),
 				}),
 			}, RewindSafe));
-			// ctx.slots.inject("conversation.input.right", () => ctx.slots.register({
-			// 	name: "conversation.input.right",
-			// 	id: "dsh-purge-continue",
-			// 	order: 21,
-			// 	inject: (sessionId) => ({
-			// 		sessionId,
-			// 		t: ctx.locale.bind(NS),
-			// 	}),
-			// }, ContinueSafe));
 		}
 
 		function apply(ctx) {

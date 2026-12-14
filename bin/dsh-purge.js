@@ -2,6 +2,8 @@
 
 import * as core from "../lib/core.js";
 import * as rules from "../lib/rules.js";
+import * as doctor from "../lib/doctor.js";
+import * as presetIo from "../lib/preset-io.js";
 
 const args = process.argv.slice(2);
 
@@ -19,7 +21,9 @@ function printStatus(state) {
   } else {
     out.push("  插件根 / root  " + core.missingAiBaseMessage());
   }
-  out.push(`  shim 目录      ${state.shim_dir || "未定位 / not found"}`);
+  const shimLabel = state.shim_dir
+    || (state.surface === "desktop" ? "桌面端内置（跳过全局 npm shim）/ desktop bundled" : "未定位 / not found");
+  out.push(`  shim 目录      ${shimLabel}`);
   out.push(`  备份 / backup  ${state.has_backup ? "有 / yes" : "无 / no"}`);
   out.push(`  注入文件       ${state.override_path}`);
   out.push(`  注入状态       ${state.override_status}`);
@@ -36,16 +40,63 @@ function printStatus(state) {
 }
 
 async function main() {
-  const mode = args.find((a) => ["--apply", "--revert", "--uninstall", "--status", "--edit", "--help"].includes(a));
+  const mode = args.find((a) => ["--apply", "--revert", "--uninstall", "--status", "--edit", "--gc-backups", "--doctor", "doctor", "preset", "--help"].includes(a));
 
   if (mode === "--help" || args.includes("-h")) {
     console.log(`dsh-purge 用法:
-  dsh-purge --status     显示状态
-  dsh-purge --apply      应用全部清洗（提示词+代码+shim+override）
-  dsh-purge --revert     回滚还原
-  dsh-purge --uninstall  卸载插件（已应用则先还原）
-  dsh-purge --edit       编辑注入文件 prompt-inject.md
-  dsh-purge --help       帮助`);
+  dsh-purge --status                        显示状态
+  dsh-purge --apply                         应用全部清洗（提示词+代码+shim+override）
+  dsh-purge --revert                        回滚还原
+  dsh-purge --uninstall                     卸载插件（已应用则先还原）
+  dsh-purge --edit                          编辑注入文件 prompt-inject.md
+  dsh-purge --gc-backups [--dry-run]        清理已卸载/失效宿主的过期备份与临时文件
+  dsh-purge doctor [--json]                 宿主健康检查与补丁锚点诊断（含原生绑定校验）
+  dsh-purge preset export <file>            导出脱敏后的模型与中转网关配置（不含密钥）
+  dsh-purge preset import <file> [--dry-run] 导入模型与中转网关配置（自动备份）
+  dsh-purge --help                          帮助`);
+    return;
+  }
+
+  if (mode === "--doctor" || mode === "doctor") {
+    const asJson = args.includes("--json");
+    const report = await doctor.diagnoseHost();
+    if (asJson) console.log(JSON.stringify(report, null, 2));
+    else console.log(doctor.formatDoctorReport(report));
+    if (!report.ok) process.exitCode = 1;
+    return;
+  }
+
+  if (mode === "preset") {
+    const idx = args.indexOf("preset");
+    const sub = args[idx + 1];
+    const filePath = args[idx + 2];
+    const profileIdx = args.indexOf("--profile");
+    const profile = profileIdx >= 0 && args[profileIdx + 1] ? args[profileIdx + 1] : "desktop";
+    const dshHome = core.findDshHome();
+    if (sub === "export" && filePath) {
+      const res = presetIo.exportModelPreset(dshHome, filePath, { profile });
+      console.log(`已导出脱敏模型预设 (${res.count} 项，供应商: ${res.providers.join(", ") || "无"}) → ${res.outPath}`);
+      return;
+    }
+    if (sub === "import" && filePath) {
+      const dryRun = args.includes("--dry-run");
+      const res = presetIo.importModelPreset(dshHome, filePath, { profile, dryRun });
+      console.log(dryRun
+        ? `[dry-run] 将更新 ${res.targetPath} 中的条目: ${res.updatedIds.join(", ")}`
+        : `已导入模型预设 (${res.updatedIds.join(", ")}) → ${res.targetPath}${res.backupPath ? `（备份: ${res.backupPath}）` : ""}`);
+      return;
+    }
+    console.error("用法: dsh-purge preset export <file> | dsh-purge preset import <file> [--dry-run] [--profile desktop]");
+    process.exit(1);
+  }
+
+  if (mode === "--gc-backups") {
+    const dryRun = args.includes("--dry-run");
+    const gc = core.gcHostBackups(core.findDshHome(), { dryRun });
+    const kb = (gc.bytesFreed / 1024).toFixed(1);
+    console.log(dryRun
+      ? `[dry-run] 将清理过期备份/临时文件 ${gc.removed} 个（约 ${kb} KB），保留有效备份 ${gc.kept} 个`
+      : `已清理过期备份/临时文件 ${gc.removed} 个（释放 ${kb} KB），保留有效备份 ${gc.kept} 个`);
     return;
   }
 

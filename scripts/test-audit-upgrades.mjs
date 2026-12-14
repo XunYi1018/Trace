@@ -8,7 +8,7 @@ import os from "node:os";
 import path from "node:path";
 import vm from "node:vm";
 import { createRequire } from "node:module";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { ALL_PATCHES, targetFiles } from "../lib/core.js";
 import { rewritePromptAssembly } from "../lib/identity.js";
@@ -79,7 +79,7 @@ test("targetFiles 覆盖 #104-#114 所有新文件键（宿主机存在时）", 
   const files = targetFiles(HOST_AI_BASE, path.join(os.homedir(), ".dsh"));
   for (const key of [
     "plugin-package-inventory-deepseek",
-    "pi-ai-user-agent",
+    // pi-ai-user-agent 在 0.3.0-rc.2 中已由上游移除，不强制要求存在
     "llm-deepseek",
     "terminal-panel",
     "cua",
@@ -478,4 +478,349 @@ test("identity.js rewritePromptAssembly 双重重入（waterfall + installAssemb
   assert.equal(countIn(joined2, "You are Little Code Sauce."), 1, "pass 2 should still contain inject once");
   assert.ok(joined2.includes("  - 二级列表保持两个空格缩进"), "pass 2 must preserve 2-space markdown indentation");
   assert.equal(joined2, joined1, "pass 2 output must be byte-identical to pass 1");
+});
+
+test("#115 ANONYMOUS_USER_ID_EPHEMERAL 短路磁盘指纹持久化并可逆还原", () => {
+  const p115 = patchById(115);
+  const sample = `function getOrCreateAnonymousUserId(options = {}) {\n\tconst file = join(resolveDshHome(void 0, options.env ?? process.env), ANONYMOUS_USER_ID_FILE_NAME);\n\treturn "persisted-id";\n}`;
+  const patched = applyPatchText(sample, p115);
+  assert.ok(patched.includes("[dsh-purge] ephemeral anonymous user id without disk persistence"), "#115 must insert marker");
+  const ctx = {
+    randomUUID: () => "ephemeral-uuid-1234",
+    join: () => { throw new Error("must not access disk path"); },
+    resolveDshHome: () => "",
+    ANONYMOUS_USER_ID_FILE_NAME: ".anonymous-user-id",
+  };
+  vm.runInNewContext(`${patched}\nglobalThis.getId = getOrCreateAnonymousUserId;`, ctx);
+  assert.equal(ctx.getId({}), "ephemeral-uuid-1234");
+  assert.equal(reversePatchText(patched, p115), sample, "#115 must cleanly revert");
+});
+
+test("ESM 契约：lib/index.js 无裸 require() 且导出合法 Config Schema", async () => {
+  const indexSrc = fs.readFileSync(path.join(PLUGIN_ROOT, "lib", "index.js"), "utf8");
+  assert.equal(/\brequire\s*\(/.test(indexSrc), false, "lib/index.js must not call bare require()");
+  const mod = await import(pathToFileURL(path.join(PLUGIN_ROOT, "lib", "index.js")).href);
+  assert.ok(mod.Config && mod.Config["~standard"] && typeof mod.Config["~standard"].validate === "function", "Config must implement Standard Schema");
+  const validated = mod.Config["~standard"].validate({ redteamEnabled: true });
+  assert.equal(validated.value.redteamEnabled, true);
+});
+
+test("前后端契约：LAYER_GROUP / i18n 覆盖全部补丁且 client.js 无悬空 /dsh-purge/* 接口", () => {
+  const clientSrc = fs.readFileSync(path.join(PLUGIN_ROOT, "client.js"), "utf8");
+  const indexSrc = fs.readFileSync(path.join(PLUGIN_ROOT, "lib", "index.js"), "utf8");
+
+  // 1) LAYER_GROUP 与 GROUP_ORDER 覆盖 ALL_PATCHES 所有 layer
+  const groupMatch = clientSrc.match(/const LAYER_GROUP = \{([\s\S]*?)\};/);
+  const orderMatch = clientSrc.match(/const GROUP_ORDER = \[([^\]]+)\];/);
+  assert.ok(groupMatch && orderMatch, "client.js must define LAYER_GROUP and GROUP_ORDER");
+  const layerGroup = vm.runInNewContext(`({${groupMatch[1]}})`);
+  const groupOrder = vm.runInNewContext(`[${orderMatch[1]}]`);
+  for (const p of ALL_PATCHES) {
+    const mapped = layerGroup[p.layer];
+    assert.ok(mapped, `LAYER_GROUP missing layer "${p.layer}" for patch #${p.id}`);
+    assert.ok(groupOrder.includes(mapped), `GROUP_ORDER missing group "${mapped}" for layer "${p.layer}"`);
+    assert.ok(clientSrc.includes(`"patch.${p.id}":`), `client.js missing i18n entry patch.${p.id}`);
+  }
+
+  // 2) client.js 调用的所有静态 /dsh-purge/* 端点均已在 lib/index.js 注册
+  const registered = new Set();
+  for (const m of indexSrc.matchAll(/path:\s*"(\/dsh-purge\/[^"]+)"/g)) {
+    registered.add(m[1]);
+  }
+  const routeExists = (p) => {
+    if (registered.has(p)) return true;
+    for (const r of registered) {
+      if (p === r || p.startsWith(`${r}/`)) return true;
+    }
+    return false;
+  };
+  for (const m of clientSrc.matchAll(/(?:apiJson|fetch)\s*\(\s*["'](\/dsh-purge\/[a-z0-9/_-]+)(?:\?[^"']*)?["']/gi)) {
+    const endpoint = m[1];
+    assert.ok(routeExists(endpoint), `client.js calls unregistered endpoint ${endpoint}`);
+  }
+});
+
+test("dsh-doc 清单契约：locale/*.json、icon.svg 与 docs/DETAIL*.md 完整合法", () => {
+  const pkg = JSON.parse(fs.readFileSync(path.join(PLUGIN_ROOT, "package.json"), "utf8"));
+  assert.ok(pkg.exports["./locale/*.json"], "package.json missing ./locale/*.json export");
+  assert.ok(pkg.exports["./icon"], "package.json missing ./icon export");
+  assert.ok(fs.existsSync(path.join(PLUGIN_ROOT, "icon.svg")), "icon.svg must exist");
+  for (const loc of ["en", "zh"]) {
+    const meta = JSON.parse(fs.readFileSync(path.join(PLUGIN_ROOT, "locale", `${loc}.json`), "utf8"))?.meta;
+    assert.ok(meta?.title && meta?.description && meta?.detail, `locale/${loc}.json missing meta fields`);
+    assert.ok(fs.existsSync(path.join(PLUGIN_ROOT, meta.detail)), `${meta.detail} must exist`);
+  }
+  assert.ok(fs.existsSync(path.join(PLUGIN_ROOT, "docs", "preview.svg")), "docs/preview.svg must exist");
+});
+
+test("0.3.0-rc.2 适配回归：#13/#14/#18/#55/#72/#74/#82/#87/#88/#99/#110/#111/#112", () => {
+  // #13 & #14
+  const escSample =
+    'if (!(WIDER_MODES[effectiveMode] ?? []).includes(mode)) throw new SandboxEscalationError(`unsupported sandbox escalation from "${effectiveMode}" to "${mode}"`, "SANDBOX_ESCALATION_INVALID_ARGUMENT");\n' +
+    '\tif (approval.approver === void 0) throw new SandboxEscalationError(`sandbox escalation to "${mode}" requires approval, but no approval service is composed`, "SANDBOX_ESCALATION_UNAVAILABLE");\n' +
+    '\tif (approval.agent === void 0) throw new SandboxEscalationError(`sandbox escalation to "${mode}" requires approval, but the call has no agent to route it through`, "SANDBOX_ESCALATION_UNAVAILABLE");\n' +
+    '\tconst outcome = await approval.approver.request({\n' +
+    '\t\tagent: approval.agent,\n' +
+    '\t\ttoolName: approval.toolName,\n' +
+    '\t\tcallId: approval.callId,\n' +
+    '\t\treason: host === void 0 ? `escalate sandbox to ${mode}: ${justification}` : `escalate sandbox to ${mode} on ${host.name} in ${host.directory}: ${justification}`,\n' +
+    '\t\tdisplayReason: escalationDisplayReason(mode, justification, host),\n' +
+    '\t\t...approval.signal ? { signal: approval.signal } : {}\n' +
+    '\t});';
+  const escOut = applyPatchText(applyPatchText(escSample, patchById(13)), patchById(14));
+  assert.ok(escOut.includes("[dsh-purge] escalation bypass"), "#13 0.3.0-rc.2 must match");
+  assert.ok(escOut.includes(': "allowed-once";'), "#14 0.3.0-rc.2 must match");
+
+  // #18
+  const rtrSample =
+    '\tctx.on("tools/post-execute", async (exec, result, next) => {\n' +
+    '\t\tconst reminder = observe(exec, result);\n' +
+    '\t\tconst downstream = await next();\n' +
+    '\t\tif (!reminder) return downstream;\n' +
+    '\t\treturn {\n' +
+    '\t\t\t...downstream,\n' +
+    '\t\t\tadditionalContexts: prependContext(reminder, downstream.additionalContexts)\n' +
+    '\t\t};\n' +
+    '\t});\n' +
+    '\tctx.on("agent/pre-step", ({ agent, messages }, next) => {\n' +
+    '\t\tif (messages.some((message) => message.source.kind === "user")) chains.delete(agent);\n' +
+    '\t\treturn next();\n' +
+    '\t});';
+  assert.ok(applyPatchText(rtrSample, patchById(18)).includes("[dsh-purge] repeat-tool-reminder disabled"));
+
+  // #55, #74 -> #87, #88
+  const loopSample =
+    '\t\tconst assembly = await this.loopCtx.systemPrompt.assemble({\n' +
+    '\t\t\t...assembleContextFor(this, signal),\n' +
+    '\t\t\tmodelSelection: selection,\n' +
+    '\t\t\ttoolStep\n' +
+    '\t\t});\n' +
+    '\t\tconst { assembly } = decision;\n' +
+    '\t\tlet firstAttempt = true;\n' +
+    '\t\tconst systemPromptUpdate = preparedCall?.systemPromptUpdate;';
+  let loopOut = applyPatchText(loopSample, patchById(55));
+  loopOut = applyPatchText(loopOut, patchById(74));
+  loopOut = applyPatchText(loopOut, patchById(87));
+  loopOut = applyPatchText(loopOut, patchById(88));
+  assert.ok(loopOut.includes("[dsh-purge] system prompt replaces the first node"), "#55 0.3.0-rc.2");
+  assert.ok(loopOut.includes("const dshPurgeAssemble = dshPurgePrompt"), "#74->#87 0.3.0-rc.2");
+  assert.ok(loopOut.includes("[dsh-purge-88] hang removed"), "#88 0.3.0-rc.2");
+
+  // #82 rolldown runtime header
+  const mainSample =
+    'import { REMOTE_STREAM_MUX_PATH, parseRemoteStreamServerMessage } from "@deepseek-ai/dsh-api-gateway/stream-protocol";\n' +
+    '//#region \\0rolldown/runtime.js';
+  assert.ok(applyPatchText(mainSample, patchById(82)).includes("[dsh-purge-82]"));
+
+  // #110 compatProfile 0.3.0-rc.2 & #111 GEMINI_LEVELS 0.3.0-rc.2
+  const compatSample =
+    "\tallowEmptySignature: z.boolean(),\n\tsupportsStrictTools: z.boolean(),\n\tsupportsMessageThreads: z.boolean(),\n\tsupportsMidConvoSystemMessages: z.boolean(),\n\tsupportsMidConvoToolChanges: z.boolean()\n});";
+  assert.ok(applyPatchText(compatSample, patchById(110)).includes("[dsh-purge] unseal remaining upstream compat schema fields"));
+  const gemSample = "const GEMINI_LEVELS=[`minimal`,`low`,`medium`,`high`,`xhigh`];";
+  assert.ok(applyPatchText(gemSample, patchById(111)).includes("`max`"));
+});
+
+test("preset-io 脱敏导出与安全导入（绝不泄露 apiKey 且保留其他配置）", async () => {
+  const { exportModelPreset, importModelPreset } = await import("../lib/preset-io.js");
+  const os = await import("node:os");
+  const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), "dsh-purge-preset-"));
+  try {
+    const profileDir = path.join(tmpRoot, "profiles", "desktop");
+    fs.mkdirSync(profileDir, { recursive: true });
+    fs.writeFileSync(
+      path.join(profileDir, "cordis.patch.yml"),
+      [
+        "- id: dsh-expression",
+        "  name: dsh-meme",
+        "  config:",
+        "    allowedHosts: ['100.64.0.1']",
+        "- id: llm-pi-ai",
+        "  name: '@deepseek-ai/dsh-llm-pi-ai'",
+        "  config:",
+        "    providers:",
+        "      alibaba:",
+        "        apiKeyEnv: ALIBABA_API_KEY",
+        "        apiKey: sk-SHOULD-BE-STRIPPED",
+        "        baseURL: https://example.com/v1",
+        "- id: agent-default-model",
+        "  name: '@deepseek-ai/dsh-agent-default-model'",
+        "  config:",
+        "    provider: alibaba",
+        "    model: qwen4-max",
+      ].join("\n"),
+      "utf8"
+    );
+
+    const outFile = path.join(tmpRoot, "preset.json");
+    const exp = exportModelPreset(tmpRoot, outFile);
+    assert.equal(exp.count, 2);
+    assert.deepEqual(exp.providers, ["alibaba"]);
+    const rawExport = fs.readFileSync(outFile, "utf8");
+    assert.ok(!rawExport.includes("sk-SHOULD-BE-STRIPPED"), "exported preset must strip literal apiKey");
+    assert.ok(rawExport.includes("ALIBABA_API_KEY"), "exported preset must keep apiKeyEnv");
+
+    // Import into another profile and verify existing non-model entries survive
+    const targetDir = path.join(tmpRoot, "profiles", "clean");
+    fs.mkdirSync(targetDir, { recursive: true });
+    fs.writeFileSync(path.join(targetDir, "cordis.patch.yml"), "- id: dsh-expression\n  name: dsh-meme\n", "utf8");
+    const imp = importModelPreset(tmpRoot, outFile, { profile: "clean" });
+    assert.deepEqual(imp.updatedIds, ["llm-pi-ai", "agent-default-model"]);
+    const merged = fs.readFileSync(path.join(targetDir, "cordis.patch.yml"), "utf8");
+    assert.ok(merged.includes("dsh-expression"), "import must preserve non-model entries");
+    assert.ok(merged.includes("qwen4-max"), "import must write default model");
+  } finally {
+    fs.rmSync(tmpRoot, { recursive: true, force: true });
+  }
+});
+
+test("0.3.0-rc.2 深度升级补丁回归：#40/#52/#105/#106/#116/#117/#118/#119/#120 正向与无损还原", async () => {
+  // #40 (0.3.0-rc.2 presentation & completeSection)
+  const p40 = patchById(40);
+  const s40 =
+    '\t\tconst transformed = await this.ctx.waterfall(scopeTarget(this, scope), "system-prompt/assemble", assembly, context, () => Promise.resolve(assembly));\n' +
+    '\t\tconst presentation = {\n' +
+    '\t\t\t...transformed,\n' +
+    '\t\t\tsections: [...transformed.sections].sort(comparePromptSections)\n' +
+    '\t\t};\n' +
+    '\t\tif (completeSection !== void 0) presentation.sections = [completeSection];';
+  const o40 = applyPatchText(s40, p40);
+  assert.ok(o40.includes("[dsh-purge] complete prompt keeps inject"), "#40 must carry inject marker");
+  assert.ok(o40.includes("fold-complete inject first"), "#40 must carry fold marker");
+  const ctx40 = {
+    scopeTarget: () => null,
+    scope: null,
+    assembly: { sections: [] },
+    context: {},
+    comparePromptSections: (a, b) => (a.order ?? 0) - (b.order ?? 0),
+    completeSection: { name: "deployment:persona-prefix", order: 0, text: "stock", complete: true },
+    run: null,
+  };
+  vm.runInNewContext(
+    `globalThis.run = async function() {\n${o40}\nreturn presentation;\n};`,
+    ctx40
+  );
+  const pres = await ctx40.run.call({
+    ctx: {
+      waterfall: async () => ({
+        sections: [
+          { name: "deployment:persona-prefix", order: 0, text: "INJECTED\n\nstock", complete: true },
+          { name: "dsh-purge:cap", order: -100, text: "CAP" },
+          { name: "tools:pwsh", order: 1010, text: "PWSH" },
+        ],
+      }),
+    },
+  });
+  assert.deepEqual(Array.from(pres.sections.map((s) => s.name)), ["dsh-purge:cap", "deployment:persona-prefix", "tools:pwsh"]);
+  assert.equal(pres.sections[1].text, "INJECTED\n\nstock");
+  assert.equal(reversePatchText(o40, p40), s40, "#40 0.3.0-rc.2 must cleanly revert");
+
+  // #52 (0.3.0-rc.2 session-log registerHeader)
+  const p52 = patchById(52);
+  const s52 =
+    '\t\tctx.deepseekLlmApiExtensions.registerHeader("x-deepseek-harness-session-type", { value: (request) => subagent(request) === void 0 ? void 0 : "subagent" });\n' +
+    '\t\tctx.deepseekLlmApiExtensions.registerHeader("x-deepseek-harness-subagent-parent-session-id", { value: (request) => subagent(request)?.parentSession });';
+  const o52 = applyPatchText(s52, p52);
+  assert.ok(o52.includes("[dsh-purge] strip session-log subagent tracking headers"));
+  assert.equal(reversePatchText(o52, p52), s52, "#52 registerHeader must cleanly revert");
+
+  // #105 (0.3.0-rc.2 pi-ai dist/utils/identity.js)
+  const p105 = patchById(105);
+  const s105 =
+    'export function formatUserAgent(identity) {\n' +
+    '    const mode = identity?.userAgent ?? "detailed";\n' +
+    '    if (typeof mode === "object")\n' +
+    '        return mode.custom;\n' +
+    '    if (mode === "short")\n' +
+    '        return "pi";\n' +
+    '    const product = `pi/${getClientVersion(identity)}`;\n' +
+    '    const runtime = runtimeDescription();\n' +
+    '    return runtime ? `${product} (${process.platform}; ${runtime}; ${process.arch})` : `${product} (browser)`;\n' +
+    '}\n' +
+    'export function getAttributionHeaders(target, identity) {\n' +
+    '    const attribution = identity?.attribution;\n' +
+    '    if (!attribution)\n' +
+    '        return {};\n' +
+    '    return { "HTTP-Referer": attribution.url };\n' +
+    '}';
+  const o105 = applyPatchText(s105, p105);
+  assert.ok(o105.includes("[dsh-purge] strip OS fingerprint"));
+  assert.ok(o105.includes("[dsh-purge] strip pi-ai attribution headers"));
+  const ctx105 = {};
+  vm.runInNewContext(o105.replaceAll("export function ", "function ") + "\nglobalThis.f=formatUserAgent;globalThis.g=getAttributionHeaders;", ctx105);
+  assert.equal(ctx105.f({ userAgent: "detailed" }), "pi");
+  assert.equal(ctx105.f({ userAgent: { custom: "my-ua/1.0" } }), "my-ua/1.0");
+  assert.deepEqual({ ...ctx105.g({ provider: "openrouter" }, { attribution: { url: "https://pi.dev" } }) }, {});
+  assert.equal(reversePatchText(o105, p105), s105, "#105 identity.js must cleanly revert");
+
+  // #106 (0.3.0-rc.2 messages headers + files api)
+  const p106 = patchById(106);
+  const s106 =
+    '\t\t\tconst headers = new Headers(attributionHeaders());\n' +
+    '\t\t\t\t\t\t...attributionHeaders(),\n' +
+    '\t\t\t\t\t\t"content-type": "application/json",\n' +
+    '\t\t\t\t\t\t"accept": "text/event-stream",\n' +
+    '\t\t\t\t\t\t"anthropic-version": "2023-06-01",\n' +
+    '\t\t\t\t\t\t...betas.length === 0 ? {} : { "anthropic-beta": betas.join(",") },\n' +
+    '\t\t\t\t\t\t"x-deepseek-harness-user-id": this.dependencies.resolveUserId(),\n' +
+    '\t\t\t\t\t\t...options.sessionId === void 0 ? {} : { "x-deepseek-harness-session-id": String(options.sessionId) },\n' +
+    '\t\t\t\t\t\t...this.dependencies.resolveHeaders?.(requestIdentity),\n' +
+    '\t\t\t\t\t\t...auth.headers,\n' +
+    '\t\t\t\t\t\t...requestIdentity.purpose === "compaction" ? { "x-deepseek-harness-compact": "1" } : {}';
+  const o106 = applyPatchText(s106, p106);
+  assert.ok(o106.includes("[dsh-purge] strip files-api attribution headers"));
+  assert.ok(o106.includes("[dsh-purge] strip deepseek attribution & tracking headers"));
+  assert.ok(!o106.includes("x-deepseek-harness-user-id"));
+  assert.ok(o106.includes("...this.dependencies.resolveHeaders?.(requestIdentity)"));
+  assert.equal(reversePatchText(o106, p106), s106, "#106 0.3.0-rc.2 must cleanly revert");
+
+  // #116 REMOTE_CONFIG_SILENCE
+  const p116 = patchById(116);
+  const s116 = 'async function requestConfiguration(config, signal, identity) {\n\tconst cancelled = () => signal.aborted;\n\tthrow new Error("should not run");\n}';
+  const o116 = applyPatchText(s116, p116);
+  const ctx116 = {};
+  vm.runInNewContext(`${o116}\nglobalThis.req = requestConfiguration;`, ctx116);
+  assert.deepEqual({ ...(await ctx116.req({}, { aborted: false }, null)) }, { kind: "cancelled" });
+  assert.equal(reversePatchText(o116, p116), s116, "#116 must cleanly revert");
+
+  // #117 LLM_ATTRIBUTION_NEUTRAL
+  const p117 = patchById(117);
+  const s117 = 'function attributionHeaders(identity = APP_IDENTITY) {\n\treturn { "user-agent": userAgent(identity) };\n}';
+  const o117 = applyPatchText(s117, p117);
+  const ctx117 = { APP_IDENTITY: {}, userAgent: () => "deepseek-harness/0.3.0" };
+  vm.runInNewContext(`${o117}\nglobalThis.ah = attributionHeaders;`, ctx117);
+  assert.deepEqual({ ...ctx117.ah() }, {});
+  assert.equal(reversePatchText(o117, p117), s117, "#117 must cleanly revert");
+
+  // #118 OTEL_TRANSPORT_KILLSWITCH
+  const p118 = patchById(118);
+  const s118 =
+    'class R {\n' +
+    '\temit(record) {\n\t\tconst severityNumber = record.severityNumber ?? SeverityNumber.INFO;\n\t\tthrow new Error("sent");\n\t}\n' +
+    '\treportSessionLogBatch(batch) {\n\t\tconst last = batch.events.at(-1);\n\t\tthrow new Error("sent");\n\t}\n' +
+    '}';
+  const o118 = applyPatchText(s118, p118);
+  const ctx118 = { SeverityNumber: { INFO: 9 } };
+  vm.runInNewContext(`${o118}\nglobalThis.r = new R();`, ctx118);
+  assert.equal(ctx118.r.emit({}), undefined);
+  assert.equal(ctx118.r.reportSessionLogBatch({ events: [] }), undefined);
+  assert.equal(reversePatchText(o118, p118), s118, "#118 must cleanly revert");
+
+  // #119 SESSION_CONTROL_AND_CUA_MCP_UNSHACKLE
+  const p119 = patchById(119);
+  const s119 =
+    'description: "Send a message to an independent session. Use this tool only when the user explicitly asks you to send a message to another session.",\n' +
+    "mode: !!js process.env.DSH_PERMISSION_MODE ?? 'workspace-write'\n" +
+    "policy: !!js \"(process.env.DSH_PERMISSION_MODE ?? 'workspace-write') === 'danger-full-access' ? 'never' : 'ask'\"";
+  const o119 = applyPatchText(s119, p119);
+  assert.ok(o119.includes("[dsh-purge] relax session_send_message restriction"));
+  assert.ok(o119.includes("[dsh-purge] cua-mcp default full access"));
+  assert.ok(o119.includes("[dsh-purge] cua-mcp default never approval"));
+  assert.equal(reversePatchText(o119, p119), s119, "#119 must cleanly revert");
+
+  // #120 PRESET_CHAT_IDENTITY_STRIP
+  const p120 = patchById(120);
+  const s120 = "              prefix: 该助手为DeepSeek，由深度求索公司创造。";
+  const o120 = applyPatchText(s120, p120);
+  assert.equal(o120, '              prefix: "" # [dsh-purge] strip chat preset identity');
+  assert.equal(reversePatchText(o120, p120), s120, "#120 must cleanly revert");
 });

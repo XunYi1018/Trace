@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "DSH purge & compatibility suite",
+    "description": "Applies host prompt-injection overrides, approval/sandbox bypasses, telemetry stripping, and multi-protocol pi-ai compatibility patches for DeepSeek Harness. Open the dsh-purge dock button on the right side of the conversation row or use /purge in chat to inspect status, apply or revert host patches, edit prompt-inject.md, manage rulesets and skills, and configure request retry limits. Applying or reverting host patches modifies installed DSH packages (with snapshots backed up to host-backups) and requires restarting DSH to take effect.",
+    "detail": "docs/DETAIL.md"
+  }
+}

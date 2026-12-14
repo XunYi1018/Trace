@@ -81,6 +81,10 @@ if (!ok) {
   log('started-old');
 } else {
   if (!movedApp && fso.FolderExists(appDir)) log('move-app-failed');
+  // 升级成功后清理本次及历史残留的 app.dshpurge-prev* 备份目录，保持 resources 干净
+  if (prev && fso.FolderExists(prev)) {
+    try { fso.DeleteFolder(prev, true); log('cleaned-prev'); } catch (cleanErr) { log('clean-prev ' + cleanErr); }
+  }
   try {
     var marker = fso.CreateTextFile(resources + '\\dsh-purge-reapply-asar', true);
     marker.WriteLine('1');

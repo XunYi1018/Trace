@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="300" viewBox="0 0 640 300" fill="none">
+  <defs>
+    <linearGradient id="dpCardGrad" x1="36" y1="36" x2="604" y2="264" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0EA5E9" stop-opacity="0.14"/>
+      <stop offset="1" stop-color="#2563EB" stop-opacity="0.18"/>
+    </linearGradient>
+    <linearGradient id="dpCoreGrad" x1="260" y1="90" x2="380" y2="210" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#38BDF8"/>
+      <stop offset="1" stop-color="#1D4ED8"/>
+    </linearGradient>
+  </defs>
+  <rect x="32" y="32" width="576" height="236" rx="18" fill="url(#dpCardGrad)" stroke="#38BDF8" stroke-opacity="0.45" stroke-width="1.5"/>
+  <!-- Left 4 layer pills -->
+  <rect x="64" y="64" width="156" height="34" rx="9" fill="#0EA5E9" fill-opacity="0.20" stroke="#38BDF8" stroke-opacity="0.7" stroke-width="1.2"/>
+  <circle cx="84" cy="81" r="5" fill="#38BDF8"/>
+  <rect x="98" y="77" width="102" height="8" rx="4" fill="#38BDF8" fill-opacity="0.75"/>
+
+  <rect x="64" y="110" width="156" height="34" rx="9" fill="#2563EB" fill-opacity="0.20" stroke="#60A5FA" stroke-opacity="0.7" stroke-width="1.2"/>
+  <circle cx="84" cy="127" r="5" fill="#60A5FA"/>
+  <rect x="98" y="123" width="96" height="8" rx="4" fill="#60A5FA" fill-opacity="0.75"/>
+
+  <rect x="64" y="156" width="156" height="34" rx="9" fill="#10B981" fill-opacity="0.18" stroke="#34D399" stroke-opacity="0.7" stroke-width="1.2"/>
+  <circle cx="84" cy="173" r="5" fill="#34D399"/>
+  <rect x="98" y="169" width="88" height="8" rx="4" fill="#34D399" fill-opacity="0.75"/>
+
+  <rect x="64" y="202" width="156" height="34" rx="9" fill="#8B5CF6" fill-opacity="0.18" stroke="#A78BFA" stroke-opacity="0.7" stroke-width="1.2"/>
+  <circle cx="84" cy="219" r="5" fill="#A78BFA"/>
+  <rect x="98" y="215" width="108" height="8" rx="4" fill="#A78BFA" fill-opacity="0.75"/>
+
+  <!-- Connectors to central shield -->
+  <path d="M220 81 C248 81 248 135 272 135" stroke="#38BDF8" stroke-opacity="0.65" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M220 127 C248 127 248 145 272 145" stroke="#60A5FA" stroke-opacity="0.65" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M220 173 C248 173 248 155 272 155" stroke="#34D399" stroke-opacity="0.65" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M220 219 C248 219 248 165 272 165" stroke="#A78BFA" stroke-opacity="0.65" stroke-width="1.8" stroke-linecap="round"/>
+
+  <!-- Central purge shield -->
+  <path d="M320 92 L366 113 V153 C366 183 346 205 320 215 C294 205 274 183 274 153 V113 Z" fill="url(#dpCoreGrad)" fill-opacity="0.25" stroke="url(#dpCoreGrad)" stroke-width="2.4"/>
+  <path d="M292 184 L348 120" stroke="#38BDF8" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="348" cy="120" r="4" fill="#E0F2FE"/>
+
+  <!-- Output arrow to runtime host panel -->
+  <path d="M368 150 H414" stroke="#38BDF8" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M406 143 L416 150 L406 157" stroke="#38BDF8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Right console card -->
+  <rect x="424" y="64" width="152" height="172" rx="14" fill="#0F172A" fill-opacity="0.28" stroke="#38BDF8" stroke-opacity="0.55" stroke-width="1.4"/>
+  <rect x="442" y="84" width="76" height="10" rx="5" fill="#38BDF8" fill-opacity="0.75"/>
+  <rect x="442" y="106" width="116" height="8" rx="4" fill="#34D399" fill-opacity="0.80"/>
+  <rect x="442" y="124" width="116" height="6" rx="3" fill="#94A3B8" fill-opacity="0.35"/>
+  <rect x="442" y="124" width="116" height="6" rx="3" fill="#34D399" fill-opacity="0.75"/>
+  <rect x="442" y="146" width="52" height="22" rx="6" fill="#2563EB" fill-opacity="0.70"/>
+  <rect x="502" y="146" width="56" height="22" rx="6" fill="#94A3B8" fill-opacity="0.28"/>
+  <rect x="442" y="182" width="116" height="36" rx="8" fill="#1E293B" fill-opacity="0.36" stroke="#60A5FA" stroke-opacity="0.35" stroke-width="1"/>
+  <rect x="452" y="193" width="64" height="6" rx="3" fill="#CBD5E1" fill-opacity="0.65"/>
+  <rect x="452" y="204" width="90" height="5" rx="2.5" fill="#94A3B8" fill-opacity="0.45"/>
+</svg>

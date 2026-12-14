@@ -1,6 +1,6 @@
 {
   "name": "dsh-purge",
-  "version": "1.1.85",
+  "version": "1.2.0",
   "description": "DeepSeek Harness (dsh) 提示词注入、深度破甲、全协议兼容与红队演练台维护版",
   "type": "module",
   "main": "lib/index.js",
@@ -9,10 +9,14 @@
       "default": "./lib/index.js"
     },
     "./client": "./client.js",
+    "./doctor": "./lib/doctor.js",
+    "./preset-io": "./lib/preset-io.js",
     "./redteam": "./lib/redteam/index.js",
     "./redteam/store": "./lib/redteam/store.js",
     "./redteam/ui": "./lib/redteam/ui.js",
     "./redteam/tools": "./lib/redteam/tools.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
     "./package.json": "./package.json"
   },
   "bin": {
@@ -33,6 +37,8 @@
     "client.js",
     "cordis.patch.yml",
     "cordis.legacy-redteam.patch.yml",
+    "locale/*.json",
+    "icon.svg",
     "README.md",
     "LICENSE"
   ],
@@ -79,12 +85,18 @@
     }
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "^4.0.1"
+    "@deepseek-ai/cordis": "^4.0.1",
+    "@deepseek-ai/schemastery": "^1.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/schemastery": {
+      "optional": true
+    }
   },
   "engines": {
     "node": ">=18"
   },
-  "dshTarget": "0.2.0-rc.2 / 0.2.1-rc.2 / 0.2.2-rc.5",
+  "dshTarget": "0.2.0-rc.2 / 0.2.1-rc.2 / 0.2.2-rc.5 / 0.3.0-rc.2",
   "dependencies": {
     "proxy-agent": "^6.5.0",
     "yaml": "^2.9.1"

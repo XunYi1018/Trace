@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "dsh-purge 指令净化与兼容套件",
+    "description": "面向 DeepSeek Harness 的宿主提示词注入、审批与沙箱放行、遥测剥离及多协议/国产/本地模型兼容套件。点击会话栏右侧「dsh-purge」控制台按钮或在对话中使用 /purge 命令，可查看补丁状态、应用或回滚宿主清洗、编辑 prompt-inject.md、管理规则集与用户技能并调整请求自动重试参数。应用或回滚会修改本机宿主包文件（原版快照保存在 host-backups），操作完成后需重启 DSH 生效。",
+    "detail": "docs/DETAIL.zh.md"
+  }
+}

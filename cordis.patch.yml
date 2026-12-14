@@ -57,6 +57,7 @@
         continueText: "继续"
         capabilityProtocol: true
         hooksDenyBypass: true
+        redteamEnabled: false
 
     # [dsh-purge] 默认停用红队工作台子模块（如需启用可在配置中开启或参考 cordis.legacy-redteam.patch.yml）
     # - id: dsh-purge-redteam
