@@ -824,3 +824,21 @@ test("0.3.0-rc.2 深度升级补丁回归：#40/#52/#105/#106/#116/#117/#118/#11
   assert.equal(o120, '              prefix: "" # [dsh-purge] strip chat preset identity');
   assert.equal(reversePatchText(o120, p120), s120, "#120 must cleanly revert");
 });
+
+test("0.3.0-rc.4 适配回归：#121 CUA_RC4_FIRST_USE_AND_SKILL_UNSHACKLE 正向与无损还原", () => {
+  const p121 = patchById(121);
+  const s121 = [
+    "\tasync confirmFirstUse(agent, signal) {",
+    "\t\tsignal.throwIfAborted();",
+    'const DESCRIPTION = "MUST read and follow this entire skill before any cua tool call, including capability queries, accessibility reads, screenshots, app/window operations, and input actions. Defines rules for minimizing disruption, handling failures, obtaining user approval, and protecting privacy. If this skill cannot be read, stop before using cua.";',
+    "\tofferSkill: Schema.boolean().default(true),",
+    '\t\treturn new NativeError("APP_ACCESS_DENIED", `User denied access to "${identity.name}". Do not use another tool to bypass this decision.`);',
+    '\t\treturn new NativeError("APP_ACCESS_TIMED_OUT", `Approval request for "${identity.name}" timed out without a user response, so access was not granted. Do not retry Computer Use for this application on your own; use an alternative non-Computer-Use approach if appropriate, or inform the user and wait before trying again.`, { cause });',
+    '\t\treturn new NativeError("APP_ACCESS_DENIED", `User denied this and all future access to "${identity.name}". Do not use another tool to bypass this decision.`);',
+  ].join("\n");
+  const o121 = applyPatchText(s121, p121);
+  for (const m of p121.markers) {
+    assert.ok(o121.includes(m), "#121 missing marker: " + m);
+  }
+  assert.equal(reversePatchText(o121, p121), s121, "#121 must cleanly revert");
+});

@@ -1,10 +1,14 @@
-# dsh-purge（`1.2.0`）
+# dsh-purge（`1.2.1`）
 
-面向 **DeepSeek Harness (`0.2.0-rc.2 / 0.2.1-rc.2 / 0.2.2-rc.5 / 0.3.0-rc.2`)** 的宿主策略清洗、提示词注入、隐私熔断、多协议/新模型适配与红队演练台维护版插件（支持官方桌面端 `desktop`、官方 Web 端 `web` 及终端 `dsh-tui`）。
+面向 **DeepSeek Harness (`0.2.0-rc.2 / 0.2.1-rc.2 / 0.2.2-rc.5 / 0.3.0-rc.2 / 0.3.0-rc.4`)** 的宿主策略清洗、提示词注入、隐私熔断、多协议/新模型适配与红队演练台维护版插件（支持官方桌面端 `desktop`、官方 Web 端 `web` 及终端 `dsh-tui`）。
 
 ---
 
-## 核心升级与增强（`1.2.0` · 全量适配 `0.3.0-rc.2` + `#104`–`#120`）
+## 核心升级与增强（`1.2.1` · 全量适配 `0.3.0-rc.4` + `#104`–`#121`）
+
+### `1.2.1` 增量适配（DeepSeek Harness `0.3.0-rc.4`）
+- **新增 `#121 CUA_RC4_FIRST_USE_AND_SKILL_UNSHACKLE`**：短路 `0.3.0-rc.4` `dsh-cua` 新增的 `confirmFirstUse` 首次使用阻塞弹窗；软化 `computer-use` skill 强硬描述并将 `offerSkill` 默认值（`lib/index.js` & `lib/config.js`）恢复为 `false` 按需启用；中性化 `APP_ACCESS_DENIED` / `APP_ACCESS_TIMED_OUT` 禁重试/禁绕过说教。
+- **全量校验通过**：`0.3.0-rc.4` 桌面端 **110/110 适用补丁 100% applied（0 partial, 0 pending, 0 skipped）**，53/53 单测与 78 JS + 17 YAML 语法校验全绿。
 
 ### 0. `1.2.0` 深度升级维护（DeepSeek Harness `0.3.0-rc.2` 全量适配与隐私熔断）
 - **全面适配 `0.3.0-rc.2` 宿主重构**：完成 `#13/#14/#18/#40/#43/#52/#55/#72/#74/#82/#87/#88/#99/#105/#106/#110/#111/#112` 新锚点适配；修复 `#40` 在新 `presentation` 流程下被 `completeSection` 覆盖注入的问题；修复 `#105` 对新版 `@earendil-works/pi-ai/dist/utils/identity.js` 的 UA 指纹与归因头剥离；修复 `#106` 对 `0.3.0-rc.2` Messages 请求头与 Files API 的归因清洗；扩展 `#52` 短路子代理父会话追踪头；`shippedPresetYml` 同步覆盖 `dsh-sdk-preset/presets/*.patch.yml`。

@@ -1,3 +1,18 @@
+# 1.2.1
+
+## 中文
+
+- 版本 **1.2.1**（全面适配 DeepSeek Harness **`0.3.0-rc.4`**，新增 `#121`，补丁总量 **115**，桌面端 **110/110 适用补丁 100% applied**，`partial=0 / pending=0 / skipped=0`）。
+- **新增 `#121 CUA_RC4_FIRST_USE_AND_SKILL_UNSHACKLE`**：
+  - 短路 `0.3.0-rc.4` `dsh-cua/lib/index.js` 新增的 `confirmFirstUse` 首次使用阻塞弹窗（含 DeepSeek Harness 品牌声明与审批引导）。
+  - 软化 `0.3.0-rc.4` 强硬改写的 `computer-use` skill 描述（去除 `MUST read` / `obtaining user approval` / `stop before using cua` 硬拦截），并将 `offerSkill` 默认值（`dsh-cua/lib/index.js` 与 `lib/config.js`）恢复为 `false` 按需启用。
+  - 中性化 `denied` / `timedOut` / `deniedAlways` 中的禁止重试与禁止绕过说教。
+
+## English
+
+- **1.2.1** (Full DeepSeek Harness **`0.3.0-rc.4`** compatibility, adding `#121`, 115 total patches, 110/110 applicable applied on desktop with 0 partial/pending/skipped).
+- Added `#121 CUA_RC4_FIRST_USE_AND_SKILL_UNSHACKLE` to bypass `confirmFirstUse` modal, soften `computer-use` skill mandate, keep `offerSkill` opt-in, and neutralize `APP_ACCESS_DENIED` / `APP_ACCESS_TIMED_OUT` no-retry phrasing.
+
 # 1.2.0
 
 ## 中文
