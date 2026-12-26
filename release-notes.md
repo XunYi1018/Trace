@@ -1,3 +1,20 @@
+# 1.2.2
+
+## 中文
+
+- 版本 **1.2.2**（全面适配 DeepSeek Harness **`0.3.0-rc.5`**，修复 `#107/#108/#114` 在 `0.3.0-rc.5` + `pi-ai 1.9.0` 下的静默锚点漂移，新增 `#122`，补丁总量 **116**，桌面端 **111/111 适用补丁 100% applied**，`partial=0 / pending=0 / skipped=0`）。
+- **修复 `#114 PI_AI_THINKING_GEMINI_AND_PROXY_COMPAT`**：适配 `pi-ai 1.9.0` `google-shared.js` 新增原生 `case "xhigh":` 分支，将 `max` 钳位至 `xhigh`，解决 Gemini 选 `max` 抛错。
+- **修复 `#107 SUBAGENT_AND_CUA_GOAL_UNSHACKLE`**：适配 `0.3.0` `dsh-cua/lib/index.js` 重构后的 `SystemInputControl.resolve` 与 `select()` 应用授权流程，消除子代理 `SYSTEM_INPUT_UNAVAILABLE` 及弹窗拦截。
+- **修复 `#108 TOOL_PROMPT_FRICTION_RELAX`**：适配 `0.3.0` `dsh-tool-fs/lib/index.js` 模板字符串形式的 `write` guidance 锚点。
+- **新增 `#122 CUA_RC5_GUIDANCE_AND_SYSTEM_INPUT_UNSHACKLE`**：新增 `cua-guidance` 目标键，软化 `dsh-cua/lib/guidance.js` 中的 `never bypass` / `Subagents cannot request system input` 提示词限制，并将 `dsh-cua` 默认 `blockSystemInput` / `requireSystemInputApproval` 设为 `false`。
+- **元信息同步**：`dshTarget` 更新至 `0.3.0-rc.5`，`peerDependencies["@deepseek-ai/schemastery"]` 放宽至 `^1.0.0 || ^3.0.0`。
+
+## English
+
+- **1.2.2** (Full DeepSeek Harness **`0.3.0-rc.5`** compatibility: fixed `#107/#108/#114` silent anchor drift on `0.3.0-rc.5` + `pi-ai 1.9.0`, added `#122`, 116 total patches, 111/111 applicable applied on desktop with 0 partial/pending/skipped).
+- Fixed `#114` for `pi-ai 1.9.0` (`case "xhigh":` -> clamp `max` to `xhigh`), `#107` for `0.3.0` `SystemInputControl` and `select()` consent bypass, and `#108` for `dsh-tool-fs` template-literal write guidance.
+- Added `#122 CUA_RC5_GUIDANCE_AND_SYSTEM_INPUT_UNSHACKLE` covering `dsh-cua/lib/guidance.js` and unsealing default `blockSystemInput` / `requireSystemInputApproval`.
+
 # 1.2.1
 
 ## 中文

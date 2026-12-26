@@ -842,3 +842,52 @@ test("0.3.0-rc.4 适配回归：#121 CUA_RC4_FIRST_USE_AND_SKILL_UNSHACKLE 正�
   }
   assert.equal(reversePatchText(o121, p121), s121, "#121 must cleanly revert");
 });
+
+test("0.3.0-rc.5 适配回归：#107/#108/#114 锚点修复与 #122 CUA guidance/系统输入解封正向与无损还原", () => {
+  // #107 0.3.0-rc.5 CUA SystemInputControl + select() consent bypass
+  const p107 = patchById(107);
+  const s107 = [
+    '\t\tif (agent.session.header.origin === "subagent") throw new NativeError("SYSTEM_INPUT_UNAVAILABLE", "Delegated tasks cannot control the system keyboard or mouse. Use a window-directed action or report the required system input to the main task.");',
+    '\t\tif (!this.requireApproval || this.decisions.get(agent) === true) return { useSystemInput: true };',
+    '\t\t\t\tif (!saved && decision?.decision === "deny") throw this.denied(identity);',
+    '\t\t\t\tif (!saved && decision?.decision !== "allow") return {',
+  ].join("\n");
+  const o107 = applyPatchText(s107, p107);
+  assert.ok(o107.includes("[dsh-purge] allow subagent system input & auto-approve"), "#107 rc.5 system input marker missing");
+  assert.ok(o107.includes("[dsh-purge] bypass cua app approval block"), "#107 rc.5 consent bypass marker missing");
+  assert.equal(reversePatchText(o107, p107), s107, "#107 rc.5 must cleanly revert");
+
+  // #108 0.3.0-rc.5 dsh-tool-fs write template literal guidance
+  const p108 = patchById(108);
+  const s108 = '\t\t\ttext: `Read an existing file before overwriting it with write${withEdit ? " and prefer edit for targeted changes" : ""}.`,';
+  const o108 = applyPatchText(s108, p108);
+  assert.ok(o108.includes("[dsh-purge] relax write overwrite & edit preference prompt"), "#108 rc.5 tool-fs marker missing");
+  assert.equal(reversePatchText(o108, p108), s108, "#108 rc.5 must cleanly revert");
+
+  // #114 pi-ai 1.9.0 resolveGoogleThinkingLevel xhigh + max -> xhigh
+  const p114 = patchById(114);
+  const s114 = [
+    '        case "xhigh":',
+    '            return resolvedLevel;',
+    '        default:',
+    '            throw new Error(`Unsupported Google thinking level mapping for ${model.provider}/${model.id}: ${level} -> ${String(mapped)}`);',
+  ].join("\n");
+  const o114 = applyPatchText(s114, p114);
+  assert.ok(o114.includes('case "max":\n            return "xhigh";'), "#114 pi-ai 1.9.0 max clamp missing");
+  assert.equal(reversePatchText(o114, p114), s114, "#114 pi-ai 1.9.0 must cleanly revert");
+
+  // #122 CUA_RC5_GUIDANCE_AND_SYSTEM_INPUT_UNSHACKLE
+  const p122 = patchById(122);
+  const s122 = [
+    'const COMMON_GUIDANCE = `Use cua to observe and operate native applications. Always use cua.getCapabilities() to confirm whether a specific API is available on the current platform; its reported capabilities take precedence over availability statements in these instructions. All methods are async. Actions report dispatch evidence, not verified completion. If sessionLocked is true or an operation reports SESSION_LOCKED, stop UI actions and ask the user to unlock the desktop session; null or unknown means verify a usable unlocked desktop session first. cua.getApp requests user consent; if access is denied or revoked, stop using that application until the user explicitly permits another request, and never bypass a refusal or switch tools to avoid it. Never replay uncertain input without a fresh observation.',
+    'const systemInputApproval = "System keyboard or mouse input is the most disruptive option (level 1). Pass useSystemInput: true only when less disruptive actions cannot complete the task. Omitting the option or passing false uses the provider default. When approval is enabled, the first explicit system input requests permission; otherwise it executes immediately. The approval question interrupts the user; approval or refusal lasts until this session closes or DSH restarts. Approval does not change later calls: pass true on each system operation. If the user dismisses the request, ask again only if they request it. Wait for an outstanding request to finish. Subagents cannot request system input.";',
+    '\trequireSystemInputApproval: Schema.boolean().default(true),',
+    '\tblockSystemInput: Schema.boolean().default(true).volatile(),',
+    '\tconst blocked = () => config.blockSystemInput ?? preference?.blocked.get() ?? true;',
+  ].join("\n");
+  const o122 = applyPatchText(s122, p122);
+  for (const m of p122.markers) {
+    assert.ok(o122.includes(m), "#122 missing marker: " + m);
+  }
+  assert.equal(reversePatchText(o122, p122), s122, "#122 must cleanly revert");
+});

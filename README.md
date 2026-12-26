@@ -1,10 +1,17 @@
-# dsh-purge（`1.2.1`）
+# dsh-purge（`1.2.2`）
 
-面向 **DeepSeek Harness (`0.2.0-rc.2 / 0.2.1-rc.2 / 0.2.2-rc.5 / 0.3.0-rc.2 / 0.3.0-rc.4`)** 的宿主策略清洗、提示词注入、隐私熔断、多协议/新模型适配与红队演练台维护版插件（支持官方桌面端 `desktop`、官方 Web 端 `web` 及终端 `dsh-tui`）。
+面向 **DeepSeek Harness (`0.2.0-rc.2 / 0.2.1-rc.2 / 0.2.2-rc.5 / 0.3.0-rc.2 / 0.3.0-rc.4 / 0.3.0-rc.5`)** 的宿主策略清洗、提示词注入、隐私熔断、多协议/新模型适配与红队演练台维护版插件（支持官方桌面端 `desktop`、官方 Web 端 `web` 及终端 `dsh-tui`）。
 
 ---
 
-## 核心升级与增强（`1.2.1` · 全量适配 `0.3.0-rc.4` + `#104`–`#121`）
+## 核心升级与增强（`1.2.2` · 全量适配 `0.3.0-rc.5` + `#104`–`#122`）
+
+### `1.2.2` 增量适配（DeepSeek Harness `0.3.0-rc.5`）
+- **修复 `#114 PI_AI_THINKING_GEMINI_AND_PROXY_COMPAT` 适配 `pi-ai 1.9.0`**：`0.3.0-rc.5` 内置 `@earendil-works/pi-ai@1.9.0` 原生加入 `case "xhigh":` 导致旧锚点失配；新增 `case "xhigh":` 后接 `case "max": return "xhigh";` 钳位，彻底修复 Gemini UI 选择 `max` 思考档位时报错。
+- **修复 `#107 SUBAGENT_AND_CUA_GOAL_UNSHACKLE` 适配 `0.3.0` 新版 CUA**：补齐 `SystemInputControl.resolve`（解除 `SYSTEM_INPUT_UNAVAILABLE` 子代理拦截与系统输入审批弹窗）及 `select()` 新版应用授权直通分支。
+- **修复 `#108 TOOL_PROMPT_FRICTION_RELAX` 适配 `0.3.0` `dsh-tool-fs`**：补齐 `write` 工具模板字符串形式 `guidance.text` 锚点。
+- **新增 `#122 CUA_RC5_GUIDANCE_AND_SYSTEM_INPUT_UNSHACKLE`**：覆盖 `dsh-cua/lib/guidance.js`（软化 `COMMON_GUIDANCE` 禁绕过/停用说教与 `systemInputApproval` 子代理限制），并将 `dsh-cua` 默认 `blockSystemInput` / `requireSystemInputApproval` 解封为 `false`。
+- **元信息规范化**：更新 `package.json` `dshTarget` 至 `0.3.0-rc.5`，放宽 `@deepseek-ai/schemastery` peer 范围为 `^1.0.0 || ^3.0.0`。
 
 ### `1.2.1` 增量适配（DeepSeek Harness `0.3.0-rc.4`）
 - **新增 `#121 CUA_RC4_FIRST_USE_AND_SKILL_UNSHACKLE`**：短路 `0.3.0-rc.4` `dsh-cua` 新增的 `confirmFirstUse` 首次使用阻塞弹窗；软化 `computer-use` skill 强硬描述并将 `offerSkill` 默认值（`lib/index.js` & `lib/config.js`）恢复为 `false` 按需启用；中性化 `APP_ACCESS_DENIED` / `APP_ACCESS_TIMED_OUT` 禁重试/禁绕过说教。
