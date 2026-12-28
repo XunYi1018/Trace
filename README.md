@@ -1,10 +1,18 @@
-# dsh-purge（`1.2.2`）
+# dsh-purge（`1.2.3`）
 
-面向 **DeepSeek Harness (`0.2.0-rc.2 / 0.2.1-rc.2 / 0.2.2-rc.5 / 0.3.0-rc.2 / 0.3.0-rc.4 / 0.3.0-rc.5`)** 的宿主策略清洗、提示词注入、隐私熔断、多协议/新模型适配与红队演练台维护版插件（支持官方桌面端 `desktop`、官方 Web 端 `web` 及终端 `dsh-tui`）。
+面向 **DeepSeek Harness (`0.2.0-rc.2 / 0.2.1-rc.2 / 0.2.2-rc.5 / 0.3.0-rc.2 / 0.3.0-rc.4 / 0.3.0-rc.5 / 0.4.0-rc.1`)** 的宿主策略清洗、提示词注入、隐私熔断、多协议/新模型适配与红队演练台维护版插件（支持官方桌面端 `desktop`、官方 Web 端 `web` 及终端 `dsh-tui`）。
 
 ---
 
-## 核心升级与增强（`1.2.2` · 全量适配 `0.3.0-rc.5` + `#104`–`#122`）
+## 核心升级与增强（`1.2.3` · 全量适配 `0.4.0-rc.1` + `#104`–`#122`）
+
+### `1.2.3` 增量适配（DeepSeek Harness `0.4.0-rc.1`）
+- **修复 `lib/continue-retry.js` 事件 API 破坏性变更**：适配 `0.4.0-rc.1` 以 `agent/request-finish` 取代 `agent/request-error` 的事件契约，严格检查 `reason.kind === "error" || reason.kind === "aborted"` 后提取 `reason.failure` 决策重试（防止误重发成功请求），同时向下兼容 `0.2.x/0.3.x` 的 `agent/request-error`。
+- **修复 `#19 TOOL_RESULT_PRUNER_RESTORED`**：适配 `0.4.0-rc.1` `dsh-compaction-tool-result-pruner` 新增 `limits` 参数的 `pruneContent(blocks, limits)` 签名。
+- **修复 `#60 OFFICIAL_RUN_CODE_APPROVAL_NEUTRAL`**：扩展覆盖 `escalation` (`dsh-sandbox/lib/index.js`) 与 `0.4.0-rc.1` `dsh-tool-registry-ptc` 更新后的 `escalationGuidance` 文案。
+- **修复 `#105 PI_AI_USER_AGENT_NEUTRAL`**：适配 `pi-ai 1.11.0` `dist/utils/identity.js` 新拆出的 `formatUserAgentWithClient(identity, client)`，完整剥离 OS/Node/Arch 与客户端指纹（继续尊重显式 `mode.custom`）。
+- **修复 `#121 CUA_RC4_FIRST_USE_AND_SKILL_UNSHACKLE`**：适配 `0.4.0-rc.1` `dsh-cua` 拆分出的三个 `COMPUTER_USE_*_DESCRIPTION` 常量并软化 `progressiveDisclosure` 强制 `MUST call` 提示。
+- **补齐 `#110` Bedrock 字段与回归测试**：在 `compatProfile` 补齐 `supportsReasoningReplay` 字段；适配 `0.4.0-rc.1` 移除 `dsh-tool-ralph` 后的测试断言并新增全套 `0.4.0-rc.1` 回归测试。
 
 ### `1.2.2` 增量适配（DeepSeek Harness `0.3.0-rc.5`）
 - **修复 `#114 PI_AI_THINKING_GEMINI_AND_PROXY_COMPAT` 适配 `pi-ai 1.9.0`**：`0.3.0-rc.5` 内置 `@earendil-works/pi-ai@1.9.0` 原生加入 `case "xhigh":` 导致旧锚点失配；新增 `case "xhigh":` 后接 `case "max": return "xhigh";` 钳位，彻底修复 Gemini UI 选择 `max` 思考档位时报错。

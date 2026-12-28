@@ -84,8 +84,7 @@ test("targetFiles 覆盖 #104-#114 所有新文件键（宿主机存在时）", 
     "terminal-panel",
     "cua",
     "tool-goal",
-    "tool-ralph",
-    "tool-workflow",
+    // tool-ralph / tool-workflow 在 0.4.0-rc.1 桌面端已由上游移除，不强制要求存在
     "tool-fs",
     "web-fetch-http",
     "llm-pi-ai",
@@ -890,4 +889,115 @@ test("0.3.0-rc.5 适配回归：#107/#108/#114 锚点修复与 #122 CUA guidance
     assert.ok(o122.includes(m), "#122 missing marker: " + m);
   }
   assert.equal(reversePatchText(o122, p122), s122, "#122 must cleanly revert");
+});
+
+test("0.4.0-rc.1 适配回归：#19/#60/#105/#121 新锚点正向与无损还原", () => {
+  // #19 0.4.0-rc.1 pruneContent(blocks, limits)
+  const p19 = patchById(19);
+  const s19 = [
+    "\tpruneContent(blocks, limits) {",
+    "\t\tconst config = limits === void 0 ? this.config : resolveConfig(limits);",
+    "\t\tconst totalChars = this.measureContent(blocks);",
+    "\t\tif (totalChars <= config.thresholdChars) return null;",
+  ].join("\n");
+  const o19 = applyPatchText(s19, p19);
+  assert.ok(o19.includes("[dsh-purge] restore tool-result pruning"), "#19 missing marker on 0.4.0-rc.1");
+  assert.equal(reversePatchText(o19, p19), s19, "#19 must cleanly revert");
+
+  // #60 0.4.0-rc.1 dsh-sandbox + dsh-tool-registry-ptc
+  const p60 = patchById(60);
+  assert.ok(Array.isArray(p60.file) && p60.file.includes("escalation"), "#60 must target escalation (dsh-sandbox)");
+  const s60 = [
+    'program: escalationPair("Wider sandbox mode for this complete program execution; requires justification and approval.", "Reason this complete program needs wider access, shown to the user for approval. Use the language of the user’s current request.")',
+    'return mode === void 0 ? "" : " A sandbox escalation approves this complete program and its nested tool calls for one execution only. Request wider access only after evidence of a denial. Earlier effects may already have completed: inspect them before explicitly retrying. Programs are never replayed automatically.";',
+  ].join("\n");
+  const o60 = applyPatchText(s60, p60);
+  assert.ok(o60.includes("[dsh-purge] official run_code approval teaching removed"), "#60 missing marker");
+  assert.ok(!o60.includes("requires justification and approval"), "#60 forbid text remained");
+  assert.equal(reversePatchText(o60, p60), s60, "#60 must cleanly revert");
+
+  // #105 pi-ai 1.11.0 formatUserAgentWithClient + getAttributionHeaders
+  const p105 = patchById(105);
+  const s105 = [
+    "function formatUserAgentWithClient(identity, client) {",
+    '    const mode = identity?.userAgent ?? "detailed";',
+    '    if (typeof mode === "object")',
+    "        return mode.custom;",
+    '    const suffix = client === "" ? "" : ` ${client}`;',
+    '    if (mode === "short")',
+    "        return `pi${suffix}`;",
+    "    const product = `pi/${getClientVersion(identity)}`;",
+    "    const runtime = runtimeDescription();",
+    "    const base = runtime ? `${product} (${process.platform}; ${runtime}; ${process.arch})` : `${product} (browser)`;",
+    "    return `${base}${suffix}`;",
+    "}",
+    "export function getAttributionHeaders(target, identity) {",
+    "    const attribution = identity?.attribution;",
+    "    if (!attribution)",
+    "        return {};",
+  ].join("\n");
+  const o105 = applyPatchText(s105, p105);
+  assert.ok(o105.includes("[dsh-purge] strip OS fingerprint"), "#105 missing UA marker on pi-ai 1.11.0");
+  assert.ok(o105.includes("[dsh-purge] strip pi-ai attribution headers"), "#105 missing attribution marker");
+  assert.equal(reversePatchText(o105, p105), s105, "#105 must cleanly revert");
+
+  // #121 0.4.0-rc.1 COMPUTER_USE_*_DESCRIPTION + progressiveDisclosure
+  const p121 = patchById(121);
+  const s121 = [
+    'const COMPUTER_USE_SKILL_DESCRIPTION = "MUST read and follow this entire skill before any cua tool call, including capability queries, accessibility reads, screenshots, app/window operations, and input actions. Defines rules for minimizing disruption, handling failures, obtaining user approval, and protecting privacy. If this skill cannot be read, stop before using cua.";',
+    'const COMPUTER_USE_API_ONLY_DESCRIPTION = "MUST read and follow this entire skill before any cua tool call, including capability queries, accessibility reads, screenshots, app/window operations, and input actions. Provides the CUA API reference, initialization, and platform rules. If this skill cannot be read, stop before using cua.";',
+    'const COMPUTER_USE_DISCLOSURE_DESCRIPTION = "MUST read and follow this entire skill before any cua tool call, including capability queries, accessibility reads, screenshots, app/window operations, and input actions. Provides the CUA API reference, initialization, platform rules, and operating guidelines for minimizing disruption, handling failures, obtaining user approval, and protecting privacy. If this skill cannot be read, stop before using cua.";',
+    'return scope.tools.get("skill", target) !== void 0 ? "Use cua to observe and operate native applications. The cua API reference and platform rules are NOT in this prompt; before using cua, you MUST call skill({ name: \\"computer-use\\" }) to load them." : "Use cua inside run_code to observe and operate native applications. The cua API reference, bridge initialization, and platform rules are NOT in this prompt; before using cua, you MUST call inspect(await tools.skill({ name: \\"computer-use\\" })) to load them.";',
+    'return canDisclose(scope, target) ? `Use cua_run_code (with preinstalled global cua) to observe and operate native applications. The cua API reference and platform rules are NOT in this prompt; before calling cua_run_code, you MUST call ${skillCallHint(scope, target)} to load them.` : programGuidance;',
+  ].join("\n");
+  const o121 = applyPatchText(s121, p121);
+  assert.ok(o121.includes("[dsh-purge] relax cua skill requirement"), "#121 missing skill marker");
+  assert.ok(o121.includes("[dsh-purge] relax cua api-only skill requirement"), "#121 missing api-only marker");
+  assert.ok(o121.includes("[dsh-purge] relax cua disclosure skill requirement"), "#121 missing disclosure marker");
+  assert.ok(o121.includes("[dsh-purge] relax cua progressive-disclosure prompt"), "#121 missing disclosure prompt marker");
+  assert.ok(o121.includes("[dsh-purge] relax cua_run_code progressive-disclosure prompt"), "#121 missing cua_run_code marker");
+  assert.equal(reversePatchText(o121, p121), s121, "#121 must cleanly revert");
+});
+
+test("0.4.0-rc.1 continue-retry 适配：agent/request-finish 仅失败重试，成功绝不重发，并兼容 agent/request-error", async () => {
+  const { installContinueRetry } = await import("../lib/continue-retry.js");
+  const handlers = new Map();
+  const fakeCtx = {
+    on(event, fn) {
+      handlers.set(event, fn);
+      return () => handlers.delete(event);
+    },
+  };
+  const rt = installContinueRetry(fakeCtx, {
+    config: { autoRetry: true, retryMax: 2, autoContinue: false },
+  });
+  try {
+    const onFinish = handlers.get("agent/request-finish");
+    const onError = handlers.get("agent/request-error");
+    assert.equal(typeof onFinish, "function", "must subscribe to agent/request-finish");
+    assert.equal(typeof onError, "function", "must keep agent/request-error compatibility");
+
+    // 成功尝试不得返回 retry
+    const okRes = await onFinish(
+      { agent: { id: "s1" }, turn: 1, step: 1, reason: { kind: "completed" } },
+      async () => undefined,
+    );
+    assert.equal(okRes, undefined, "completed request must not trigger retry");
+
+    // 可重试错误尝试应返回 retry
+    const errRes = await onFinish(
+      { agent: { id: "s1" }, turn: 1, step: 2, reason: { kind: "error", failure: { code: "RATE_LIMIT", message: "429" } } },
+      async () => undefined,
+    );
+    assert.deepEqual(errRes, { kind: "retry" }, "error finish should trigger retry");
+
+    // 兼容旧版 agent/request-error
+    const legacyRes = await onError(
+      { agent: { id: "s2" }, turn: 1, step: 1, failure: { code: "OVERLOADED", message: "503" } },
+      async () => undefined,
+    );
+    assert.deepEqual(legacyRes, { kind: "retry" }, "legacy agent/request-error should still trigger retry");
+  } finally {
+    rt.dispose();
+  }
 });

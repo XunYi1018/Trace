@@ -1,3 +1,21 @@
+# 1.2.3
+
+## 中文
+
+- 版本 **1.2.3**（全面适配 DeepSeek Harness **`0.4.0-rc.1`** + `@earendil-works/pi-ai@1.11.0`，修复 `agent/request-finish` 破坏性事件变更及 `#19/#60/#105/#121` 锚点漂移，桌面端适用补丁 **100% applied**，`partial=0 / pending=0 / skipped=0`）。
+- **适配 `agent/request-finish`（`lib/continue-retry.js`）**：`0.4.0-rc.1` 移除 `agent/request-error` 改派 `agent/request-finish`；新增 `agent/request-finish` 监听并严格过滤 `reason.kind`（仅 `error`/`aborted` 进入重试决策，成功尝试直通不重发），同时保留 `agent/request-error` 向下兼容 `0.2.x/0.3.x`。
+- **修复 `#19 TOOL_RESULT_PRUNER_RESTORED`**：适配 `0.4.0-rc.1` `pruneContent(blocks, limits)` 新签名与局部 `config` 变量。
+- **修复 `#60 OFFICIAL_RUN_CODE_APPROVAL_NEUTRAL`**：补入 `escalation`（`dsh-sandbox/lib/index.js`）目标并适配 `dsh-tool-registry-ptc` 新 `escalationGuidance` 文案。
+- **修复 `#105 PI_AI_USER_AGENT_NEUTRAL`**：适配 `pi-ai 1.11.0` `dist/utils/identity.js` 新增的 `formatUserAgentWithClient(identity, client)`，剥离 OS/Node/Arch 与客户端指纹并保留 `mode.custom`。
+- **修复 `#121 CUA_RC4_FIRST_USE_AND_SKILL_UNSHACKLE`**：覆盖 `0.4.0-rc.1` `dsh-cua` 新增的 `COMPUTER_USE_SKILL_DESCRIPTION`、`COMPUTER_USE_API_ONLY_DESCRIPTION`、`COMPUTER_USE_DISCLOSURE_DESCRIPTION` 三常量及 `progressiveDisclosure` 强硬 `MUST call` 提示句。
+- **补齐 `#110` 与测试套件**：`compatProfile` 补齐 `supportsReasoningReplay`；适配 `0.4.0-rc.1` 移除 `dsh-tool-ralph` 后的测试断言并新增全套 `0.4.0-rc.1` 回归测试；`dshTarget` 更新至 `0.4.0-rc.1`。
+
+## English
+
+- **1.2.3** (Full DeepSeek Harness **`0.4.0-rc.1`** + `pi-ai 1.11.0` compatibility: migrated `continue-retry.js` to `agent/request-finish`, fixed `#19/#60/#105/#121` anchor drift, 100% applicable patches applied with 0 partial/pending/skipped).
+- Migrated `lib/continue-retry.js` to `agent/request-finish` (gating retries strictly on `reason.kind === "error" || reason.kind === "aborted"` and reading `reason.failure`) while retaining backward-compatible `agent/request-error` handling.
+- Adapted `#19` (`pruneContent(blocks, limits)`), `#60` (`dsh-sandbox` + updated `dsh-tool-registry-ptc` guidance), `#105` (`pi-ai 1.11.0` `formatUserAgentWithClient`), `#110` (`supportsReasoningReplay`), and `#121` (`COMPUTER_USE_*_DESCRIPTION` constants + `progressiveDisclosure` prompts).
+
 # 1.2.2
 
 ## 中文
