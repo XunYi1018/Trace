@@ -952,6 +952,7 @@ const productTheme = createProductTheme();
 			"restart.incomplete": "提示词已写入。{detail}",
 			"restart.incomplete.patches": "还有 {failed} 项代码补丁没对上当前版本（#{ids}），不影响这段提示词",
 			"restart.incomplete.flash": "CMD 无感未钉入（{entry}）",
+				"restart.incomplete.host": "宿主还没确认写入，稍后再点一次「应用」",
 			"restart.later": "以后",
 			"group.prompt": "提示词",
 			"group.unshackle": "深度破甲",
@@ -1351,6 +1352,7 @@ const productTheme = createProductTheme();
 			"restart.incomplete": "The prompt is in. {detail}",
 			"restart.incomplete.patches": "{failed} code patch(es) did not match this host (#{ids}). The prompt is unaffected",
 			"restart.incomplete.flash": "CMD silence not pinned ({entry})",
+				"restart.incomplete.host": "The host has not confirmed the patch write yet. Apply again in a moment",
 			"restart.later": "Later",
 			"group.prompt": "Prompt",
 			"group.unshackle": "Unshackle",
@@ -3942,7 +3944,7 @@ body[data-ds-dark-theme] :is(.dshp-dock,.dshp-root,.dshp-auth-mask,.dshp-modal-b
 										}),
 									);
 								}
-								if (parts.length === 0) parts.push(d.error || tr("metric.unlocated"));
+								if (parts.length === 0) parts.push(d.error || d.missing_ai_base || tr("restart.incomplete.host"));
 								setNotice({
 									kind: "error",
 									text: tr("restart.incomplete", { detail: parts.join("；") }),

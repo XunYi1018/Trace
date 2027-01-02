@@ -95,6 +95,7 @@ test("targetFiles 覆盖 #104-#114 所有新文件键（宿主机存在时）", 
     "pi-ai-anthropic-messages",
     "pi-ai-google-generative",
     "pi-ai-google-shared",
+    "pi-ai-google-model-id",
   ]) {
     assert.ok(files[key] && (Array.isArray(files[key]) ? files[key].length > 0 : true), `targetFiles missing ${key}`);
   }
@@ -1000,4 +1001,60 @@ test("0.4.0-rc.1 continue-retry 适配：agent/request-finish 仅失败重试，
   } finally {
     rt.dispose();
   }
+});
+
+test("0.4.0-rc.2 适配回归：#93/#95 YAML 覆盖与 #114 google-model-id 正向及无损还原", () => {
+  // #93 dsh-web-app/cordis.patch.yml 0.4.0 product-analytics disabled 表达式
+  const p93 = patchById(93);
+  const s93 = [
+    "    - id: product-analytics",
+    "      name: '@deepseek-ai/dsh-client-product-analytics'",
+    "      disabled: !!js \"ctx.get('profileContext')?.name !== 'desktop' && (ctx.get('profileContext')?.name !== 'web' || !ctx.get('profileContext')?.runtimeVersion)\"",
+    "      config:",
+    "        enabled: true",
+  ].join("\n");
+  const o93 = applyPatchText(s93, p93);
+  assert.ok(o93.includes("enabled: false # [dsh-purge] product analytics off"), "#93 0.4.0 web-app override must be disabled");
+  assert.equal(reversePatchText(o93, p93), s93, "#93 0.4.0 must cleanly revert");
+
+  // #95 dsh-base/cordis.patch.yml 0.4.0 静态 mode: FEEDBACK_ONLY
+  const p95 = patchById(95);
+  const s95 = [
+    "    - id: session-telemetry-otel",
+    "      name: '@deepseek-ai/dsh-session-telemetry-otel'",
+    "      config:",
+    "        # The launcher applies DSH_TELEMETRY_MODE after overlays.",
+    "        mode: FEEDBACK_ONLY",
+  ].join("\n");
+  const o95 = applyPatchText(s95, p95);
+  assert.ok(o95.includes("# [dsh-purge] session telemetry otel off\n        mode: DISABLED"), "#95 0.4.0 base mode must be DISABLED");
+  assert.equal(reversePatchText(o95, p95), s95, "#95 0.4.0 must cleanly revert");
+
+  // #114 pi-ai 1.11.0 google-model-id.js Gemini 3 正则放宽
+  const p114 = patchById(114);
+  assert.ok(Array.isArray(p114.file) && p114.file.includes("pi-ai-google-model-id"), "#114 must target pi-ai-google-model-id");
+  const s114 = "    /gemini-3(?:\\.\\d+)?-(?:pro|flash)/.test(id) ||";
+  const o114 = applyPatchText(s114, p114);
+  assert.ok(o114.includes("[dsh-purge] broaden Gemini 3 thinkingLevel match"), "#114 google-model-id regex must be broadened");
+  assert.equal(reversePatchText(o114, p114), s114, "#114 google-model-id must cleanly revert");
+});
+
+test("0.4.0-rc.2 doctor 诊断：桌面端 app.asar 未切换时不得误报 HEALTHY", async () => {
+  const { formatDoctorReport } = await import("../lib/doctor.js");
+  const sealedReport = {
+    ok: false,
+    surface: "desktop",
+    dshHome: "C:\\fake\\.dsh",
+    aiBase: "C:\\fake\\@deepseek-ai",
+    hostVersion: "0.4.0-rc.2",
+    asarSealed: true,
+    nativeBindings: { ok: true, detail: "ok" },
+    runtimeOk: true,
+    totalPatches: 116,
+    counts: { applied: 111, partial: 0, pending: 0, skipped: 0, na: 5, missing_file: 0 },
+    diagnostics: [],
+  };
+  const text = formatDoctorReport(sealedReport);
+  assert.ok(text.includes("NEEDS ATTENTION"), "sealed app.asar must report NEEDS ATTENTION");
+  assert.ok(text.includes("App.asar 状态:") && text.includes("✗ app.asar 仍存在"), "must print sealed app.asar warning");
 });

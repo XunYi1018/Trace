@@ -1,3 +1,22 @@
+# 1.2.4
+
+## 中文
+
+- 版本 **1.2.4**（全面适配 DeepSeek Harness **`0.4.0-rc.2`** + `@earendil-works/pi-ai@1.11.0`，修复 `#93/#95/#114` 在 `0.4.0` 下的静默锚点漂移、修复 `purge_doctor` 漏检 `app.asar` 未切换、修复红队预设中 `0.4.0` 已移除的包引用）。
+- **修复 `#93 PRODUCT_ANALYTICS_DEFAULT_OFF`**：适配 `0.4.0` `dsh-web-app/cordis.patch.yml` 中 `product-analytics` 新 `disabled:` 表达式，将配置覆盖层的 `enabled: true` 彻底置为 `enabled: false`。
+- **修复 `#95 SESSION_TELEMETRY_OTEL_DISABLED`**：适配 `0.4.0` `dsh-base/cordis.patch.yml` 静态 `mode: FEEDBACK_ONLY` 配置，覆写为 `mode: DISABLED`。
+- **修复 `#114 PI_AI_THINKING_GEMINI_AND_PROXY_COMPAT`**：新增 `pi-ai-google-model-id` (`dist/api/google-model-id.js`) 目标键并纳入 `#114`，重新放宽 `pi-ai 1.11.0` `usesThinkingLevelById` 中的 Gemini 3 正则。
+- **修复 `lib/doctor.js` (`purge_doctor`)**：新增桌面端 `desktopAsarStillSealed` 检查，防止 `app.asar` 仍在锁定时误报 `HEALTHY`。
+- **清理红队预设失效包引用**：在 `presets/redteam/agent.cordis.yml` 禁用 `0.4.0` 移除的 `dsh-workflow-ptc`、`dsh-tool-workflow` 与 `dsh-tool-subagent-control/list-agents`，同步更新 `lib/redteam/index.js`。
+- **元信息与测试**：`dshTarget` 更新至 `0.4.0-rc.2`，补齐 `#93/#95/#114/doctor` 回归测试。
+
+## English
+
+- **1.2.4** (Full DeepSeek Harness **`0.4.0-rc.2`** + `pi-ai 1.11.0` compatibility: fixed silent anchor drift in `#93/#95/#114`, fixed `purge_doctor` missing `app.asar` sealed check, and disabled removed `0.4.0` packages in redteam preset).
+- Adapted `#93` (`dsh-web-app/cordis.patch.yml` `product-analytics`), `#95` (`dsh-base/cordis.patch.yml` static `mode: FEEDBACK_ONLY`), and `#114` (added `pi-ai-google-model-id` target for `dist/api/google-model-id.js`).
+- Updated `lib/doctor.js` to flag `asarSealed` on desktop instead of reporting `HEALTHY` while the running process still reads `app.asar`.
+- Disabled removed `0.4.0` rows (`tool-subagent-list-agents`, `workflow-ptc`, `tool-workflow`) in `presets/redteam/agent.cordis.yml` and updated `lib/redteam/index.js`.
+
 # 1.2.3
 
 ## 中文

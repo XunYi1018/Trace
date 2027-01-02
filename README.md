@@ -1,10 +1,17 @@
-# dsh-purge（`1.2.3`）
+# dsh-purge（`1.2.4`）
 
-面向 **DeepSeek Harness (`0.2.0-rc.2 / 0.2.1-rc.2 / 0.2.2-rc.5 / 0.3.0-rc.2 / 0.3.0-rc.4 / 0.3.0-rc.5 / 0.4.0-rc.1`)** 的宿主策略清洗、提示词注入、隐私熔断、多协议/新模型适配与红队演练台维护版插件（支持官方桌面端 `desktop`、官方 Web 端 `web` 及终端 `dsh-tui`）。
+面向 **DeepSeek Harness (`0.2.0-rc.2 / 0.2.1-rc.2 / 0.2.2-rc.5 / 0.3.0-rc.2 / 0.3.0-rc.4 / 0.3.0-rc.5 / 0.4.0-rc.1 / 0.4.0-rc.2`)** 的宿主策略清洗、提示词注入、隐私熔断、多协议/新模型适配与红队演练台维护版插件（支持官方桌面端 `desktop`、官方 Web 端 `web` 及终端 `dsh-tui`）。
 
 ---
 
-## 核心升级与增强（`1.2.3` · 全量适配 `0.4.0-rc.1` + `#104`–`#122`）
+## 核心升级与增强（`1.2.4` · 全量适配 `0.4.0-rc.2` + `#104`–`#122`）
+
+### `1.2.4` 增量适配（DeepSeek Harness `0.4.0-rc.2`）
+- **修复 `#93 PRODUCT_ANALYTICS_DEFAULT_OFF` YAML 覆盖漂移**：适配 `0.4.0` `dsh-web-app/cordis.patch.yml` 扩展后的 `product-analytics` `disabled:` 表达式，确保桌面/Web 配置覆盖层的 `enabled: true` 正确关闭为 `enabled: false`。
+- **修复 `#95 SESSION_TELEMETRY_OTEL_DISABLED` YAML 覆盖漂移**：适配 `0.4.0` `dsh-base/cordis.patch.yml` 改为静态 `mode: FEEDBACK_ONLY` 的写法，将其覆写为 `mode: DISABLED`。
+- **修复 `#114 PI_AI_THINKING_GEMINI_AND_PROXY_COMPAT` 锚点迁移**：`pi-ai 1.11.0` 将 `usesThinkingLevelById` 的 Gemini 3 正则从 `google-shared.js` 拆移至 `google-model-id.js`；在 `targetFiles()` 新增 `pi-ai-google-model-id` 并纳入 `#114` 目标列表，恢复 Gemini 3 全变体 `thinkingLevel` 匹配放宽。
+- **增强 `lib/doctor.js` (`purge_doctor`) 诊断准确性**：新增桌面端 `asarSealed`（`app.asar` 是否仍未切换）核验；当官方更新后 `app.asar` 仍存在导致当前进程未加载解包补丁时，明确告警 `NEEDS ATTENTION` 并提示重启完成交接，消除误报 `HEALTHY`。
+- **修复红队预设在 `0.4.0` 下的失效包引用**：在 `presets/redteam/agent.cordis.yml` 与 `lib/redteam/index.js` 中停用 `0.4.0` 已移除的 `dsh-workflow-ptc`、`dsh-tool-workflow` 及 `dsh-tool-subagent-control/list-agents` 子入口。
 
 ### `1.2.3` 增量适配（DeepSeek Harness `0.4.0-rc.1`）
 - **修复 `lib/continue-retry.js` 事件 API 破坏性变更**：适配 `0.4.0-rc.1` 以 `agent/request-finish` 取代 `agent/request-error` 的事件契约，严格检查 `reason.kind === "error" || reason.kind === "aborted"` 后提取 `reason.failure` 决策重试（防止误重发成功请求），同时向下兼容 `0.2.x/0.3.x` 的 `agent/request-error`。
